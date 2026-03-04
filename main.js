@@ -1,3 +1,4 @@
+require('dotenv').config(); // Load environment variables securely from .env
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 
@@ -27,6 +28,14 @@ function createWindow() {
   });
   ipcMain.on('window-close', () => win.close());
 }
+
+// Intercept the config request from the Angular frontend securely
+ipcMain.handle('get-env-config', () => {
+  return {
+    HA_URL: process.env.HA_URL,
+    HA_TOKEN: process.env.HA_TOKEN
+  };
+});
 
 app.whenReady().then(() => {
   createWindow();
