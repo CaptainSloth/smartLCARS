@@ -11,12 +11,8 @@ import { AudioService } from '../../services/audio.service';
 export class TacticalViewComponent implements OnInit, OnDestroy {
   private entitiesSub!: Subscription;
   
-  // Example Home Assistant entities
-  public airlockEntityId = 'lock.front_door';
-  public airlockState: string = 'unavailable';
-
-  // For camera streams, HA provides a picture entity URL that refreshes
-  public promenadeCamUrl: string = '';
+  public cameras: any[] = [];
+  public locks: any[] = [];
 
   constructor(
     private haService: HomeAssistantService,
@@ -24,39 +20,23 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    // Background ambient hum for tactical focus
     this.audioService.playAmbientHum();
 
     this.entitiesSub = this.haService.entities$.subscribe(entities => {
       if (!entities) return;
-
-      if (entities[this.airlockEntityId]) {
-        this.airlockState = entities[this.airlockEntityId].state;
-      }
-
-      // HA camera entities often expose an entity_picture attribute
-      if (entities['camera.promenade']) {
-        const entityPic = entities['camera.promenade'].attributes['entity_picture'];
-        // Ensure you prepend your HA base URL to this relative path in production
-        this.promenadeCamUrl = entityPic ? entityPic : ''; 
-      }
+      this.cameras = this.haService.getEntitiesByDomain('camera');
+      this.locks = this.haService.getEntitiesByDomain('lock');
     });
   }
 
-  toggleAirlock(): void {
-    if (this.airlockState === 'unavailable') {
-      this.audioService.playError();
-      return;
-    }
-    
+  toggleLock(entityId: string, currentState: string): void {
     this.audioService.playChirp();
-    
-    // HA lock domain uses 'lock' and 'unlock' services
-    const service = this.airlockState === 'locked' ? 'unlock' : 'lock';
-    this.haService.executeCommand('lock', service, this.airlockEntityId);
+    const service = currentState === 'locked' ? 'unlock' : 'lock';
+    this.haService.executeCommand('lock', service, entityId);
   }
 
   ngOnDestroy(): void {
+    this.audioService.stopAmbientHum();
     if (this.entitiesSub) {
       this.entitiesSub.unsubscribe();
     }

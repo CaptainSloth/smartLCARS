@@ -4,33 +4,33 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class AudioService {
-  
-  /**
-   * Core playback function.
-   * Assumes audio files are stored in src/assets/sounds/
-   */
+  private ambientHum: HTMLAudioElement | null = null;
+
   private playSound(filename: string): void {
     const audio = new Audio(`assets/sounds/${filename}`);
     audio.play().catch(err => {
-      console.warn('LCARS Audio: Playback failed or was blocked by browser policy.', err);
+      console.warn(`LCARS Audio: Missing file or blocked playback for ${filename}`);
     });
   }
 
-  // Standard confirmation chirp for buttons
-  playChirp(): void {
-    this.playSound('lcars-chirp.mp3'); 
-  }
+  playChirp(): void { this.playSound('lcars-chirp.mp3'); }
+  playError(): void { this.playSound('lcars-error.mp3'); }
 
-  // Double-beep for errors or unavailable commands
-  playError(): void {
-    this.playSound('lcars-error.mp3');
-  }
-
-  // Background hum for main engineering or tactical views
   playAmbientHum(): void {
-    const hum = new Audio('assets/sounds/ship-hum.mp3');
-    hum.loop = true;
-    hum.volume = 0.2;
-    hum.play();
+    if (!this.ambientHum) {
+      this.ambientHum = new Audio('assets/sounds/ship-hum.mp3');
+      this.ambientHum.loop = true;
+      this.ambientHum.volume = 0.2;
+    }
+    // Only play if it is not already playing
+    if (this.ambientHum.paused) {
+      this.ambientHum.play().catch(e => console.warn('Hum missing or blocked'));
+    }
+  }
+
+  stopAmbientHum(): void {
+    if (this.ambientHum && !this.ambientHum.paused) {
+      this.ambientHum.pause();
+    }
   }
 }

@@ -10,41 +10,27 @@ import { Subscription } from 'rxjs';
 })
 export class CommandViewComponent implements OnInit, OnDestroy {
   private entitiesSub!: Subscription;
-  
-  // Replace this with a real entity ID from your Home Assistant instance
-  public mainLightEntityId = 'light.main_room'; 
-  public mainLightState: string = 'unavailable';
+  public lights: any[] = []; 
 
   constructor(
-  private haService: HomeAssistantService,
-  private audioService: AudioService // Inject the new service
-) {}
-
-toggleLight(): void {
-  if (this.mainLightState === 'unavailable') {
-    this.audioService.playError(); // Play error sound if unavailable
-    return;
-  }
-  
-  this.audioService.playChirp(); // Play standard chirp on valid interaction
-  
-  const service = this.mainLightState === 'on' ? 'turn_off' : 'turn_on';
-  this.haService.executeCommand('light', service, this.mainLightEntityId);
-}
+    private haService: HomeAssistantService,
+    private audioService: AudioService
+  ) {}
 
   ngOnInit(): void {
-    // Subscribe to real-time state changes from the WebSocket connection
     this.entitiesSub = this.haService.entities$.subscribe(entities => {
-      if (entities && entities[this.mainLightEntityId]) {
-        this.mainLightState = entities[this.mainLightEntityId].state;
-      }
+      if (!entities) return;
+      this.lights = this.haService.getEntitiesByDomain('light');
     });
   }
 
+  toggleLight(entityId: string, currentState: string): void {
+    this.audioService.playChirp();
+    const service = currentState === 'on' ? 'turn_off' : 'turn_on';
+    this.haService.executeCommand('light', service, entityId);
+  }
+
   ngOnDestroy(): void {
-    // Performance: Prevent memory leaks by unsubscribing when the view is destroyed
-    if (this.entitiesSub) {
-      this.entitiesSub.unsubscribe();
-    }
+    if (this.entitiesSub) this.entitiesSub.unsubscribe();
   }
 }

@@ -1,17 +1,16 @@
 <app-lcars-elbow title="TACTICAL & SECURITY">
-  
   <div class="lcars-tactical-layout">
     
     <div class="sensor-grid">
-      <div class="video-feed-container bg-tan">
-        <span class="feed-label">CAM 01 // PROMENADE</span>
-        <img *ngIf="promenadeCamUrl" [src]="promenadeCamUrl" alt="Promenade Feed" class="live-feed">
-        <div *ngIf="!promenadeCamUrl" class="static-noise">SIGNAL LOST</div>
+      <div *ngFor="let cam of cameras" class="video-feed-container bg-tan">
+        <span class="feed-label">CAM // {{ cam.attributes.friendly_name || cam.entity_id }}</span>
+        <img *ngIf="cam.attributes.entity_picture" 
+             [src]="cam.attributes.entity_picture" 
+             alt="Live Feed" class="live-feed">
+        <div *ngIf="!cam.attributes.entity_picture" class="static-noise">SIGNAL LOST</div>
       </div>
-      
-      <div class="video-feed-container bg-purple">
-        <span class="feed-label">CAM 02 // DOCKING RING</span>
-        <div class="static-noise">STANDBY</div>
+      <div *ngIf="cameras.length === 0" class="video-feed-container bg-purple">
+         <div class="static-noise">NO CAMERAS DETECTED</div>
       </div>
     </div>
 
@@ -19,22 +18,18 @@
       <h2 class="section-title">PERIMETER ACCESS</h2>
       
       <button 
+        *ngFor="let lock of locks"
         class="lcars-btn" 
-        [ngClass]="airlockState === 'unlocked' ? 'bg-red' : 'bg-orange'"
-        (click)="toggleAirlock()">
-        MAIN AIRLOCK
-        <span class="state-indicator">[{{ airlockState }}]</span>
+        [ngClass]="lock.state === 'unlocked' ? 'bg-red' : 'bg-orange'"
+        (click)="toggleLock(lock.entity_id, lock.state)">
+        {{ lock.attributes.friendly_name || lock.entity_id }}
+        <span class="state-indicator">[{{ lock.state }}]</span>
       </button>
 
-      <button class="lcars-btn bg-purple" (click)="audioService.playError()">
-        DEFLECTOR SHIELDS
-        <span class="state-indicator">[OFFLINE]</span>
-      </button>
+      <button *ngIf="locks.length === 0" class="lcars-btn bg-purple">NO LOCKS DETECTED</button>
 
       <div class="lcars-filler-block bg-tan"></div>
       <div class="lcars-filler-block bg-orange flex-grow"></div>
     </div>
-
   </div>
-
 </app-lcars-elbow>
