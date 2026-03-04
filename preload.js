@@ -6,5 +6,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   closeWindow: () => ipcRenderer.send('window-close'),
   
   // New secure config fetcher
-  getConfig: () => ipcRenderer.invoke('get-env-config')
+  getConfig: () => ipcRenderer.invoke('get-env-config'),
+  
+  // New System Telemetry channel
+  getSystemStats: () => ipcRenderer.invoke('get-system-stats')
 });

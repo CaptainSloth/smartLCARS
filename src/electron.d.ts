@@ -3,6 +3,7 @@ export interface ElectronAPI {
   maximizeWindow: () => void;
   closeWindow: () => void;
   getConfig: () => Promise<{ HA_URL: string; HA_TOKEN: string }>;
+  getSystemStats: () => Promise<{ memPercentage: string, cpuLoad: string, uptime: number }>;
 }
 
 declare global {

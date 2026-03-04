@@ -47,6 +47,9 @@ export class MainMenuComponent implements OnInit, OnDestroy {
       menus.push({ label: 'TACTICAL', route: '/tactical', color: 'bg-red' });
     }
 
+    // Engineering is always available for system telemetry
+    menus.push({ label: 'ENGINEERING', route: '/engineering', color: 'bg-purple' });
+
     this.availableMenus = menus;
   }
 

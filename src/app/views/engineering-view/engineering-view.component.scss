@@ -1,0 +1,48 @@
+@import '../../../styles.scss';
+
+.lcars-grid-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  color: $lcars-orange;
+  margin: 0 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 3px solid $lcars-orange;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: $lcars-gap;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.stat-value {
+  font-size: 3.5rem;
+  text-align: center;
+  padding: 30px 10px;
+  background-color: $lcars-bg;
+}
+
+.stat-label {
+  padding: 10px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.border-purple { border: 2px solid $lcars-purple; }
+.bg-purple { background-color: $lcars-purple; color: $lcars-bg; }
+.text-orange { color: $lcars-orange; }
+.text-tan { color: $lcars-tan; }
+.text-red { color: $lcars-red; }

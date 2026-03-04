@@ -1,6 +1,7 @@
 require('dotenv').config(); // Load environment variables securely from .env
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os'); 
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -38,6 +39,19 @@ ipcMain.handle('get-env-config', () => {
     HA_URL: process.env.HA_URL,
     HA_TOKEN: process.env.HA_TOKEN
   };
+});
+
+// New System Telemetry channel
+ipcMain.handle('get-system-stats', () => {
+  const totalMem = os.totalmem();
+  const freeMem = os.freemem();
+  const memPercentage = (((totalMem - freeMem) / totalMem) * 100).toFixed(1);
+
+  // Node's loadavg returns 1, 5, and 15 min averages. We will use the 1-minute load.
+  const cpuLoad = os.loadavg()[0].toFixed(2);
+  const uptime = os.uptime();
+
+  return { memPercentage, cpuLoad, uptime };
 });
 
 app.whenReady().then(() => {

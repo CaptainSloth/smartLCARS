@@ -12,6 +12,7 @@ import { MainMenuComponent } from './components/main-menu/main-menu.component';
 import { CommandViewComponent } from './views/command-view/command-view.component';
 import { TacticalViewComponent } from './views/tactical-view/tactical-view.component';
 import { EnvironmentalViewComponent } from './views/environmental-view/environmental-view.component';
+import { EngineeringViewComponent } from './views/engineering-view/engineering-view.component';
 
 @NgModule({
   declarations: [
@@ -20,7 +21,8 @@ import { EnvironmentalViewComponent } from './views/environmental-view/environme
     MainMenuComponent,
     CommandViewComponent,
     TacticalViewComponent,
-    EnvironmentalViewComponent
+    EnvironmentalViewComponent,
+    EngineeringViewComponent
   ],
   imports: [
     BrowserModule,
