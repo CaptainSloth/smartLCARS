@@ -1,0 +1,83 @@
+@import '../../../styles.scss';
+
+// We need a specific blue for cooling elements in the DS9 palette
+.bg-blue { background-color: #6b8e9b; color: #000; }
+.border-purple { border: 2px solid $lcars-purple; }
+.text-orange { color: $lcars-orange; }
+.text-tan { color: $lcars-tan; }
+.bg-bg { background-color: #000; }
+
+.lcars-grid-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  color: $lcars-orange;
+  margin: 0 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 3px solid $lcars-orange;
+}
+
+.climate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px; 
+}
+
+.climate-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px; // Smooth LCARS curves
+  overflow: hidden;
+}
+
+.climate-header {
+  padding: 10px 20px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-align: right;
+  border-bottom-left-radius: 50px;
+}
+
+.climate-body {
+  padding: 20px;
+  text-align: right;
+  border-left: none;
+  border-right: none;
+  
+  .temp-readout {
+    font-size: 4rem;
+    line-height: 1;
+  }
+  
+  .temp-target {
+    font-size: 1.2rem;
+    margin-top: 10px;
+  }
+}
+
+.climate-controls {
+  display: flex;
+  gap: $lcars-gap;
+  margin-top: $lcars-gap;
+}
+
+.lcars-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 50px;
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  
+  &:active { filter: brightness(1.5); }
+}
+
+.flex-grow { flex-grow: 1; }

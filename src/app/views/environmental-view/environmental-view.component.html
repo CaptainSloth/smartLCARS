@@ -1,0 +1,43 @@
+<app-lcars-elbow title="ENVIRONMENTAL CONTROL">
+  
+  <div class="lcars-grid-content">
+    
+    <div class="panel-section">
+      <h2 class="section-title">CLIMATE ZONES</h2>
+      
+      <div *ngIf="thermostats.length === 0" class="lcars-text-end">NO CLIMATE DEVICES DETECTED</div>
+
+      <div class="climate-grid" *ngIf="thermostats.length > 0">
+        
+        <div class="climate-card" *ngFor="let climate of thermostats">
+          <div class="climate-header bg-purple">
+            {{ climate.attributes.friendly_name || climate.entity_id }}
+          </div>
+          
+          <div class="climate-body bg-bg border-purple">
+            <div class="temp-readout text-orange">
+              {{ climate.attributes.current_temperature }}&deg;
+            </div>
+            <div class="temp-target text-tan">
+              TARGET: {{ climate.attributes.temperature }}&deg;
+            </div>
+          </div>
+
+          <div class="climate-controls">
+            <button class="lcars-btn bg-red flex-grow" 
+                    (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, 1)">
+              INC
+            </button>
+            <button class="lcars-btn bg-blue flex-grow" 
+                    (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, -1)">
+              DEC
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</app-lcars-elbow>

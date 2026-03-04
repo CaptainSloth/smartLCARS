@@ -21,6 +21,9 @@ function createWindow() {
   // win.loadFile(path.join(__dirname, 'dist/lcars-dashboard/index.html'));
   win.loadURL('http://localhost:4200');
 
+  // Open DevTools for connection debugging
+  win.webContents.openDevTools();
+
   // IPC Listeners for custom LCARS window controls
   ipcMain.on('window-minimize', () => win.minimize());
   ipcMain.on('window-maximize', () => {

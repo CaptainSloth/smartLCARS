@@ -41,6 +41,19 @@ export class HomeAssistantService implements OnDestroy {
   }
 
   /**
+   * Helper method to get all entities of a specific domain (e.g., 'climate', 'camera')
+   * Returns an array of entities so they can be iterated over in the UI.
+   */
+  getEntitiesByDomain(domain: string): any[] {
+    const currentEntities = this.entities$.getValue();
+    if (!currentEntities) return [];
+
+    return Object.keys(currentEntities)
+      .filter(entityId => entityId.startsWith(`${domain}.`))
+      .map(entityId => currentEntities[entityId]);
+  }
+
+  /**
    * Executes a Home Assistant service (e.g., turning on a light).
    */
   async executeCommand(domain: string, service: string, entityId: string, serviceData: any = {}): Promise<void> {

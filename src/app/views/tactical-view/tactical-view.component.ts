@@ -20,7 +20,7 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
 
   constructor(
     private haService: HomeAssistantService,
-    private audioService: AudioService
+    public audioService: AudioService
   ) {}
 
   ngOnInit(): void {

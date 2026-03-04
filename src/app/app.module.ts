@@ -6,17 +6,21 @@ import { AppComponent } from './app.component';
 
 // Components
 import { LcarsElbowComponent } from './components/lcars-elbow/lcars-elbow.component';
+import { MainMenuComponent } from './components/main-menu/main-menu.component';
 
 // Views / Terminals
 import { CommandViewComponent } from './views/command-view/command-view.component';
 import { TacticalViewComponent } from './views/tactical-view/tactical-view.component';
+import { EnvironmentalViewComponent } from './views/environmental-view/environmental-view.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     LcarsElbowComponent,
+    MainMenuComponent,
     CommandViewComponent,
-    TacticalViewComponent // Registering our new security terminal
+    TacticalViewComponent,
+    EnvironmentalViewComponent
   ],
   imports: [
     BrowserModule,

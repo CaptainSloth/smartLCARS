@@ -1,0 +1,65 @@
+@import '../../../styles.scss';
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.lcars-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: $lcars-gap;
+  height: 100%;
+  width: 150px;
+  padding: 10px 0;
+}
+
+.lcars-bar {
+  height: 40px;
+  width: 100%;
+  
+  &.top-curve {
+    border-top-right-radius: 40px;
+  }
+  
+  &.bottom-curve {
+    border-bottom-right-radius: 40px;
+  }
+}
+
+.lcars-nav-container {
+  display: flex;
+  flex-direction: column;
+  gap: $lcars-gap;
+  flex-grow: 1;
+}
+
+.lcars-btn {
+  border: none;
+  padding: 15px 10px;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-align: right;
+  border-top-left-radius: 50px;
+  border-bottom-left-radius: 50px;
+  cursor: pointer;
+  transition: filter 0.2s;
+
+  &.active {
+    background-color: $lcars-orange !important;
+    color: #000;
+  }
+
+  &:hover {
+    filter: brightness(1.2);
+  }
+}
+
+.lcars-filler {
+  width: 100%;
+}
+
+.flex-grow {
+  flex-grow: 1;
+}

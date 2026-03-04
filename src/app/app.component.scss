@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: #000;
+}
+
+.lcars-app-container {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.lcars-main-content {
+  flex-grow: 1;
+  height: 100%;
+  overflow: auto;
+  padding: 10px;
+}
+
