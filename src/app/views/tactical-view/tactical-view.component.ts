@@ -24,8 +24,17 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
 
     this.entitiesSub = this.haService.entities$.subscribe(entities => {
       if (!entities) return;
-      this.cameras = this.haService.getEntitiesByDomain('camera');
+      
       this.locks = this.haService.getEntitiesByDomain('lock');
+
+      // FIX: Map the cameras and inject the Base URL into relative image paths
+      this.cameras = this.haService.getEntitiesByDomain('camera').map(cam => {
+        let picUrl = cam.attributes.entity_picture;
+        if (picUrl && picUrl.startsWith('/')) {
+          return { ...cam, custom_picture_url: this.haService.haBaseUrl + picUrl };
+        }
+        return { ...cam, custom_picture_url: picUrl };
+      });
     });
   }
 

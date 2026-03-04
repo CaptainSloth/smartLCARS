@@ -2,6 +2,28 @@
   
   <div class="lcars-grid-content">
     
+    <div class="panel-section" *ngIf="weather.length > 0">
+      <h2 class="section-title">METEOROLOGICAL SCANNERS</h2>
+      
+      <div class="climate-grid">
+        <div class="climate-card" *ngFor="let w of weather">
+          <div class="climate-header bg-purple">
+            {{ w.attributes.friendly_name || 'EXTERNAL SENSORS' }}
+          </div>
+          
+          <div class="climate-body bg-bg border-purple">
+            <div class="temp-readout text-orange">
+              {{ w.attributes.temperature }}&deg;
+            </div>
+            <div class="temp-target text-tan">
+              STATE: {{ w.state }}<br>
+              HUMIDITY: {{ w.attributes.humidity }}%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="panel-section">
       <h2 class="section-title">CLIMATE ZONES</h2>
       

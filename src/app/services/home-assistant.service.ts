@@ -18,6 +18,12 @@ export class HomeAssistantService implements OnDestroy {
   
   // Expose real-time entity states to the rest of the application
   public entities$ = new BehaviorSubject<HassEntities | null>(null);
+  
+  // Store the base URL and Registry Data
+  public haBaseUrl: string = '';
+  public areas$ = new BehaviorSubject<any[]>([]);
+  public deviceRegistry$ = new BehaviorSubject<any[]>([]);
+  public entityRegistry$ = new BehaviorSubject<any[]>([]);
 
   constructor() {}
 
@@ -26,6 +32,9 @@ export class HomeAssistantService implements OnDestroy {
    */
   async connect(haUrl: string, token: string): Promise<void> {
     try {
+      // Extract http://IP:PORT from the ws:// URL to fix camera images
+      this.haBaseUrl = haUrl.replace('ws://', 'http://').replace('wss://', 'https://').replace('/api/websocket', '');
+
       const auth = createLongLivedTokenAuth(haUrl, token);
       this.connection = await createConnection({ auth });
       
@@ -33,6 +42,21 @@ export class HomeAssistantService implements OnDestroy {
       subscribeEntities(this.connection, (entities: HassEntities) => {
         this.entities$.next(entities);
       });
+
+      // FIX: Use sendMessagePromise to fetch static registries, not subscriptions
+      try {
+        const areas = await this.connection.sendMessagePromise({ type: 'config/area_registry/list' });
+        this.areas$.next(areas as any[]);
+
+        // NEW: Fetch physical devices to map them to areas
+        const devices = await this.connection.sendMessagePromise({ type: 'config/device_registry/list' });
+        this.deviceRegistry$.next(devices as any[]);
+
+        const registry = await this.connection.sendMessagePromise({ type: 'config/entity_registry/list' });
+        this.entityRegistry$.next(registry as any[]);
+      } catch (regError) {
+        console.warn('LCARS Mainframe: Could not fetch sector registries.', regError);
+      }
       
       console.log('LCARS Mainframe: Data link established.');
     } catch (error) {
