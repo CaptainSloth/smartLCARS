@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { HomeAssistantService } from '../../services/home-assistant.service';
 import { AudioService } from '../../services/audio.service';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-main-menu',
@@ -11,21 +11,8 @@ import { Router } from '@angular/router';
 })
 export class MainMenuComponent implements OnInit, OnDestroy {
   private entitiesSub!: Subscription;
-  public detectedDomains: string[] = [];
   
-  // Mapping HA domains to LCARS terminal names and routes
-  private domainMap: { [key: string]: { label: string, route: string } } = {
-    'climate': { label: 'ENVIRONMENTAL', route: '/environmental' },
-    'lock': { label: 'TACTICAL', route: '/tactical' },
-    'camera': { label: 'TACTICAL', route: '/tactical' },
-    'light': { label: 'COMMAND', route: '/command' },
-    'switch': { label: 'COMMAND', route: '/command' },
-    'sensor': { label: 'ENGINEERING', route: '/environmental' }
-  };
-
-  public menuItems: { label: string, route: string }[] = [
-    { label: 'COMMAND', route: '/command' } // Default always present
-  ];
+  public availableMenus: { label: string, route: string, color: string }[] = [];
 
   constructor(
     private haService: HomeAssistantService,
@@ -37,27 +24,30 @@ export class MainMenuComponent implements OnInit, OnDestroy {
     this.entitiesSub = this.haService.entities$.subscribe(entities => {
       if (!entities) return;
 
-      const domains = new Set<string>();
-      Object.keys(entities).forEach(entityId => {
-        domains.add(entityId.split('.')[0]);
-      });
-
-      this.updateMenu(Array.from(domains));
+      // Extract all unique prefixes (e.g., 'light.living_room' -> 'light')
+      const activeDomains = new Set(Object.keys(entities).map(id => id.split('.')[0]));
+      
+      this.buildMenu(activeDomains);
     });
   }
 
-  private updateMenu(domains: string[]): void {
-    const newItems = new Map<string, string>();
-    newItems.set('/command', 'COMMAND');
+  private buildMenu(domains: Set<string>): void {
+    const menus = [];
 
-    domains.forEach(domain => {
-      if (this.domainMap[domain]) {
-        const item = this.domainMap[domain];
-        newItems.set(item.route, item.label);
-      }
-    });
+    // Main Operations is always available
+    menus.push({ label: 'COMMAND', route: '/command', color: 'bg-orange' });
 
-    this.menuItems = Array.from(newItems.entries()).map(([route, label]) => ({ route, label }));
+    // Auto-Discover: Show Environmental if climate, weather, or fans exist
+    if (domains.has('climate') || domains.has('weather') || domains.has('fan')) {
+      menus.push({ label: 'ENVIRONMENT', route: '/environmental', color: 'bg-tan' });
+    }
+
+    // Auto-Discover: Show Tactical if security devices exist
+    if (domains.has('camera') || domains.has('lock') || domains.has('alarm_control_panel')) {
+      menus.push({ label: 'TACTICAL', route: '/tactical', color: 'bg-red' });
+    }
+
+    this.availableMenus = menus;
   }
 
   navigate(route: string): void {

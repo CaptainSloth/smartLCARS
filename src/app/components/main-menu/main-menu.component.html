@@ -1,18 +1,10 @@
-<div class="lcars-sidebar">
-  <div class="lcars-bar bg-orange top-curve"></div>
-  
-  <nav class="lcars-nav-container">
-    <button 
-      *ngFor="let item of menuItems" 
-      class="lcars-btn bg-tan"
-      [routerLink]="item.route"
-      routerLinkActive="active"
-      (click)="audioService.playChirp()">
-      {{ item.label }}
-    </button>
-    
-    <div class="lcars-filler bg-purple flex-grow"></div>
-  </nav>
+<div class="lcars-block bg-purple lcars-text-end">SYS</div>
 
-  <div class="lcars-bar bg-orange bottom-curve"></div>
-</div>
+<button 
+  *ngFor="let menu of availableMenus" 
+  class="lcars-menu-btn {{ menu.color }}"
+  (click)="navigate(menu.route)">
+  {{ menu.label }}
+</button>
+
+<div class="lcars-block bg-purple flex-grow"></div>

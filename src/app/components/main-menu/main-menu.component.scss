@@ -1,65 +1,34 @@
 @import '../../../styles.scss';
 
-:host {
-  display: block;
-  height: 100%;
-}
+.bg-purple { background-color: $lcars-purple; color: $lcars-bg; }
+.bg-orange { background-color: $lcars-orange; color: $lcars-bg; }
+.bg-tan { background-color: $lcars-tan; color: $lcars-bg; }
+.bg-red { background-color: $lcars-red; color: $lcars-bg; }
 
-.lcars-sidebar {
+.lcars-block {
+  min-height: 40px;
+  padding: 5px 15px;
   display: flex;
-  flex-direction: column;
-  gap: $lcars-gap;
-  height: 100%;
-  width: 150px;
-  padding: 10px 0;
-}
-
-.lcars-bar {
-  height: 40px;
-  width: 100%;
-  
-  &.top-curve {
-    border-top-right-radius: 40px;
-  }
-  
-  &.bottom-curve {
-    border-bottom-right-radius: 40px;
-  }
-}
-
-.lcars-nav-container {
-  display: flex;
-  flex-direction: column;
-  gap: $lcars-gap;
-  flex-grow: 1;
-}
-
-.lcars-btn {
-  border: none;
-  padding: 15px 10px;
-  font-family: inherit;
-  font-size: 1.1rem;
+  align-items: flex-end;
+  justify-content: flex-end;
+  font-size: 1.5rem;
   font-weight: bold;
-  text-align: right;
-  border-top-left-radius: 50px;
-  border-bottom-left-radius: 50px;
-  cursor: pointer;
-  transition: filter 0.2s;
-
-  &.active {
-    background-color: $lcars-orange !important;
-    color: #000;
-  }
-
-  &:hover {
-    filter: brightness(1.2);
-  }
 }
 
-.lcars-filler {
-  width: 100%;
+.lcars-menu-btn {
+  @extend .lcars-block;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-transform: uppercase;
+  transition: filter 0.1s;
+  
+  &:active {
+    filter: brightness(1.5);
+  }
 }
 
 .flex-grow {
   flex-grow: 1;
+  border-bottom-left-radius: 50px; // The iconic pill shape at the bottom of the pillar
 }
