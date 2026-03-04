@@ -1,0 +1,34 @@
+@import '../../../styles.scss';
+
+.bg-purple { background-color: $lcars-purple; color: $lcars-bg; }
+.bg-orange { background-color: $lcars-orange; color: $lcars-bg; }
+.bg-tan { background-color: $lcars-tan; color: $lcars-bg; }
+.bg-red { background-color: $lcars-red; color: $lcars-bg; }
+
+.lcars-block {
+  min-height: 40px;
+  padding: 5px 15px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.lcars-menu-btn {
+  @extend .lcars-block;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-transform: uppercase;
+  transition: filter 0.1s;
+  
+  &:active {
+    filter: brightness(1.5);
+  }
+}
+
+.flex-grow {
+  flex-grow: 1;
+  border-bottom-left-radius: 50px; // The iconic pill shape at the bottom of the pillar
+}

@@ -1,0 +1,27 @@
+// LCARS DS9/Cardassian Hybrid Palette
+$lcars-bg: #000000;
+$lcars-orange: #d17745;
+$lcars-purple: #8b728e;
+$lcars-tan: #cbb493;
+$lcars-red: #cc4444;
+$lcars-gold: #c2a14e;
+
+$lcars-gap: 8px; // Strict grid spacing
+
+body, html {
+  margin: 0;
+  padding: 0;
+  background-color: $lcars-bg;
+  color: $lcars-orange;
+  font-family: 'Antonio', 'Swiss 911 Ultra Compressed', sans-serif;
+  text-transform: uppercase;
+  overflow: hidden; // Kiosk mode, no scrolling
+  user-select: none;
+}
+
+// Global reset for flat UI
+* {
+  box-sizing: border-box;
+  text-shadow: none;
+  box-shadow: none;
+}

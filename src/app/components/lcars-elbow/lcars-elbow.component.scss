@@ -1,0 +1,80 @@
+@import '../../../styles.scss';
+
+// Utility color classes
+.bg-purple { background-color: $lcars-purple; color: $lcars-bg; }
+.bg-orange { background-color: $lcars-orange; color: $lcars-bg; }
+.bg-tan { background-color: $lcars-tan; color: $lcars-bg; }
+
+.lcars-grid-container {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  grid-template-rows: auto 1fr;
+  gap: $lcars-gap;
+  height: 100vh;
+  padding: $lcars-gap;
+}
+
+/* --- Left Pillar --- */
+.lcars-pillar {
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: $lcars-gap;
+}
+
+.lcars-block {
+  min-height: 40px;
+  padding: 5px 15px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.flex-grow {
+  flex-grow: 1;
+  border-bottom-left-radius: 50px; // Pill shaped ends
+}
+
+/* --- Top Bar & Elbow --- */
+.lcars-top-bar {
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
+  display: flex;
+  gap: $lcars-gap;
+  height: 60px;
+}
+
+.lcars-elbow-curve {
+  flex-grow: 1;
+  border-top-left-radius: 50px; // The interior curve of the elbow
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 5px 20px;
+}
+
+.lcars-top-bar .lcars-block {
+  width: 100px;
+  height: 100%;
+}
+
+.lcars-top-bar .lcars-block:last-child {
+  border-top-right-radius: 50px; // Pill shaped ends
+  border-bottom-right-radius: 50px;
+}
+
+.lcars-title {
+  font-size: 2.5rem;
+  letter-spacing: 2px;
+}
+
+/* --- Content Screen --- */
+.lcars-content-screen {
+  grid-column: 2 / 3;
+  grid-row: 2 / 3;
+  padding: 20px;
+  overflow-y: auto; // Allow content scrolling within the strict grid
+}

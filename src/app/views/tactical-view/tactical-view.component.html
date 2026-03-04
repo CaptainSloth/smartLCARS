@@ -1,0 +1,35 @@
+<app-lcars-elbow title="TACTICAL & SECURITY">
+  <div class="lcars-tactical-layout">
+    
+    <div class="sensor-grid">
+      <div *ngFor="let cam of cameras" class="video-feed-container bg-tan">
+        <span class="feed-label">CAM // {{ cam.attributes.friendly_name || cam.entity_id }}</span>
+        <img *ngIf="cam.attributes.entity_picture" 
+             [src]="cam.attributes.entity_picture" 
+             alt="Live Feed" class="live-feed">
+        <div *ngIf="!cam.attributes.entity_picture" class="static-noise">SIGNAL LOST</div>
+      </div>
+      <div *ngIf="cameras.length === 0" class="video-feed-container bg-purple">
+         <div class="static-noise">NO CAMERAS DETECTED</div>
+      </div>
+    </div>
+
+    <div class="tactical-controls">
+      <h2 class="section-title">PERIMETER ACCESS</h2>
+      
+      <button 
+        *ngFor="let lock of locks"
+        class="lcars-btn" 
+        [ngClass]="lock.state === 'unlocked' ? 'bg-red' : 'bg-orange'"
+        (click)="toggleLock(lock.entity_id, lock.state)">
+        {{ lock.attributes.friendly_name || lock.entity_id }}
+        <span class="state-indicator">[{{ lock.state }}]</span>
+      </button>
+
+      <button *ngIf="locks.length === 0" class="lcars-btn bg-purple">NO LOCKS DETECTED</button>
+
+      <div class="lcars-filler-block bg-tan"></div>
+      <div class="lcars-filler-block bg-orange flex-grow"></div>
+    </div>
+  </div>
+</app-lcars-elbow>

@@ -1,0 +1,20 @@
+<app-lcars-elbow title="COMMAND OPERATIONS">
+  <div class="lcars-grid-content">
+    <div class="panel-section">
+      <h2 class="section-title">ILLUMINATION GRID</h2>
+      
+      <div class="button-grid">
+        <button 
+          *ngFor="let light of lights"
+          class="lcars-btn" 
+          [ngClass]="light.state === 'on' ? 'bg-gold' : 'bg-purple'"
+          (click)="toggleLight(light.entity_id, light.state)">
+          {{ light.attributes.friendly_name || light.entity_id }}
+          <span class="state-indicator">[{{ light.state }}]</span>
+        </button>
+
+        <button *ngIf="lights.length === 0" class="lcars-btn bg-red">NO LIGHTS DETECTED</button>
+      </div>
+    </div>
+  </div>
+</app-lcars-elbow>

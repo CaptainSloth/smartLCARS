@@ -1,0 +1,26 @@
+<app-lcars-elbow title="MAIN ENGINEERING">
+  <div class="lcars-grid-content">
+    
+    <div class="panel-section">
+      <h2 class="section-title">CORE DIAGNOSTICS</h2>
+      
+      <div class="stats-grid">
+        <div class="stat-card border-purple">
+          <div class="stat-value text-orange">{{ cpuLoad }}</div>
+          <div class="stat-label bg-purple">CPU LOAD (1m)</div>
+        </div>
+        
+        <div class="stat-card border-purple">
+          <div class="stat-value text-tan">{{ memUsage }}%</div>
+          <div class="stat-label bg-purple">MEMORY ALLOCATION</div>
+        </div>
+        
+        <div class="stat-card border-purple">
+          <div class="stat-value text-red">{{ formatUptime(uptime) }}</div>
+          <div class="stat-label bg-purple">SYSTEM UPTIME</div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</app-lcars-elbow>
