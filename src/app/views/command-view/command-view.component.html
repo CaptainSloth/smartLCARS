@@ -1,0 +1,25 @@
+<app-lcars-elbow title="COMMAND OPERATIONS">
+  
+  <div class="lcars-grid-content">
+    
+    <div class="panel-section">
+      <h2 class="section-title">ENVIRONMENTAL CONTROLS</h2>
+      
+      <div class="button-grid">
+        <button 
+          class="lcars-btn" 
+          [ngClass]="mainLightState === 'on' ? 'bg-gold' : 'bg-purple'"
+          (click)="toggleLight()">
+          MAIN ROOM LIGHT
+          <span class="state-indicator">[{{ mainLightState }}]</span>
+        </button>
+
+        <button class="lcars-btn bg-tan">CLIMATE CONTROL</button>
+        <button class="lcars-btn bg-orange">SENSOR ARRAY</button>
+        <button class="lcars-btn bg-purple lcars-text-end">AUX POWER</button>
+      </div>
+    </div>
+
+  </div>
+
+</app-lcars-elbow>

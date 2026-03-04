@@ -1,0 +1,52 @@
+@import '../../../styles.scss';
+
+.lcars-grid-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  color: $lcars-orange;
+  margin: 0 0 10px 0;
+  padding-bottom: 5px;
+  border-bottom: 3px solid $lcars-orange;
+}
+
+.button-grid {
+  display: grid;
+  // Automatically fill the row with buttons, minimum 200px wide
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: $lcars-gap; 
+}
+
+.lcars-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 50px; // Non-negotiable pill shape
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  cursor: pointer;
+  min-height: 60px;
+  transition: filter 0.1s;
+  
+  &:active {
+    // Provides visual feedback on click without adding shadows/3D effects
+    filter: brightness(1.5); 
+  }
+
+  .state-indicator {
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+}
+
+// Utility class for the 'on' state (add to styles.scss if you prefer it globally)
+.bg-gold { background-color: $lcars-gold; color: $lcars-bg; }
