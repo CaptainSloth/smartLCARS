@@ -8,7 +8,7 @@
         *ngFor="let area of areas"
         class="lcars-btn"
         [ngClass]="activeArea?.area_id === area.area_id ? 'bg-orange' : 'bg-purple'"
-        (click)="loadSector(area)">
+        (click)="onSectorClick(area)">
         {{ area.name }}
       </button>
       <div *ngIf="areas.length === 0" class="text-red">NO SECTORS DETECTED</div>

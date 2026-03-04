@@ -31,22 +31,41 @@ export class SectorViewComponent implements OnInit, OnDestroy {
     }));
   }
 
-  loadSector(area: any): void {
+  // NEW: Only chirp when physically clicked by the user
+  onSectorClick(area: any): void {
     this.audioService.playChirp();
     this.activeArea = area;
+    this.loadSector(area);
+  }
+
+  // UPDATED: Silent data reload, now checking Device relationships
+  loadSector(area: any): void {
+    this.activeArea = area;
     
-    // Find all entities assigned to this specific Area ID
-    const registry = this.haService.entityRegistry$.getValue();
-    const areaEntityIds = registry
-      .filter((regEntity: any) => regEntity.area_id === area.area_id)
+    const entityRegistry = this.haService.entityRegistry$.getValue();
+    const deviceRegistry = this.haService.deviceRegistry$.getValue();
+
+    // 1. Find all physical Devices assigned to this Area
+    const areaDeviceIds = new Set(
+      deviceRegistry
+        .filter((device: any) => device.area_id === area.area_id)
+        .map((device: any) => device.id)
+    );
+
+    // 2. Find Entities directly in the Area OR belonging to a Device in the Area
+    const areaEntityIds = entityRegistry
+      .filter((regEntity: any) => {
+        return regEntity.area_id === area.area_id || 
+               (regEntity.device_id && areaDeviceIds.has(regEntity.device_id));
+      })
       .map((regEntity: any) => regEntity.entity_id);
 
-    // Get the live states for those specific IDs
+    // 3. Map to live states
     const liveStates = this.haService.entities$.getValue();
     if (liveStates) {
       this.activeEntities = areaEntityIds
         .map(id => liveStates[id])
-        .filter(state => state !== undefined); // Remove anything unsupported
+        .filter(state => state !== undefined);
     }
   }
 

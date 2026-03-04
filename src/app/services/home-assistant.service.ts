@@ -22,6 +22,7 @@ export class HomeAssistantService implements OnDestroy {
   // Store the base URL and Registry Data
   public haBaseUrl: string = '';
   public areas$ = new BehaviorSubject<any[]>([]);
+  public deviceRegistry$ = new BehaviorSubject<any[]>([]);
   public entityRegistry$ = new BehaviorSubject<any[]>([]);
 
   constructor() {}
@@ -46,6 +47,10 @@ export class HomeAssistantService implements OnDestroy {
       try {
         const areas = await this.connection.sendMessagePromise({ type: 'config/area_registry/list' });
         this.areas$.next(areas as any[]);
+
+        // NEW: Fetch physical devices to map them to areas
+        const devices = await this.connection.sendMessagePromise({ type: 'config/device_registry/list' });
+        this.deviceRegistry$.next(devices as any[]);
 
         const registry = await this.connection.sendMessagePromise({ type: 'config/entity_registry/list' });
         this.entityRegistry$.next(registry as any[]);
