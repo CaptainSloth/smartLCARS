@@ -42,17 +42,16 @@ export class HomeAssistantService implements OnDestroy {
         this.entities$.next(entities);
       });
 
-      // Subscribe to Area and Entity lists for the new Sectors View via raw messages
-      // as older versions of home-assistant-js-websocket might not export the helpers
-      this.connection.subscribeMessage(
-        (areas: any) => this.areas$.next(areas),
-        { type: 'config/area_registry/list' }
-      );
+      // FIX: Use sendMessagePromise to fetch static registries, not subscriptions
+      try {
+        const areas = await this.connection.sendMessagePromise({ type: 'config/area_registry/list' });
+        this.areas$.next(areas as any[]);
 
-      this.connection.subscribeMessage(
-        (entities: any) => this.entityRegistry$.next(entities),
-        { type: 'config/entity_registry/list' }
-      );
+        const registry = await this.connection.sendMessagePromise({ type: 'config/entity_registry/list' });
+        this.entityRegistry$.next(registry as any[]);
+      } catch (regError) {
+        console.warn('LCARS Mainframe: Could not fetch sector registries.', regError);
+      }
       
       console.log('LCARS Mainframe: Data link established.');
     } catch (error) {

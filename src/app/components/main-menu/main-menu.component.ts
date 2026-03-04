@@ -21,12 +21,14 @@ export class MainMenuComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    // 1. Draw the permanent core menus immediately
+    this.buildMenu(new Set());
+
+    // 2. Listen for the real-time data to add the dynamic menus
     this.entitiesSub = this.haService.entities$.subscribe(entities => {
       if (!entities) return;
 
-      // Extract all unique prefixes (e.g., 'light.living_room' -> 'light')
       const activeDomains = new Set(Object.keys(entities).map(id => id.split('.')[0]));
-      
       this.buildMenu(activeDomains);
     });
   }
