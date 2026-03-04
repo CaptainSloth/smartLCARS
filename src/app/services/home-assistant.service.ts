@@ -1,0 +1,69 @@
+import { Injectable, OnDestroy } from '@angular/core';
+import {
+  createConnection,
+  createLongLivedTokenAuth,
+  subscribeEntities,
+  callService,
+  Connection,
+  HassEntities
+} from 'home-assistant-js-websocket';
+import { BehaviorSubject, Subject } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class HomeAssistantService implements OnDestroy {
+  private connection: Connection | null = null;
+  private destroy$ = new Subject<void>();
+  
+  // Expose real-time entity states to the rest of the application
+  public entities$ = new BehaviorSubject<HassEntities | null>(null);
+
+  constructor() {}
+
+  /**
+   * Initializes the WebSocket connection to Home Assistant.
+   */
+  async connect(haUrl: string, token: string): Promise<void> {
+    try {
+      const auth = createLongLivedTokenAuth(haUrl, token);
+      this.connection = await createConnection({ auth });
+      
+      // Subscribe to real-time state changes
+      subscribeEntities(this.connection, (entities: HassEntities) => {
+        this.entities$.next(entities);
+      });
+      
+      console.log('LCARS Mainframe: Data link established.');
+    } catch (error) {
+      console.error('LCARS Mainframe: Connection failed.', error);
+    }
+  }
+
+  /**
+   * Executes a Home Assistant service (e.g., turning on a light).
+   */
+  async executeCommand(domain: string, service: string, entityId: string, serviceData: any = {}): Promise<void> {
+    if (!this.connection) {
+      console.warn('Cannot execute command: No connection established.');
+      return;
+    }
+
+    try {
+      await callService(this.connection, domain, service, {
+        entity_id: entityId,
+        ...serviceData
+      });
+    } catch (error) {
+      console.error(`Command failed: ${domain}.${service} on ${entityId}`, error);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    if (this.connection) {
+      this.connection.close();
+    }
+  }
+}
