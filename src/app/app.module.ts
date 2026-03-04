@@ -1,0 +1,28 @@
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+
+// Components
+import { LcarsElbowComponent } from './components/lcars-elbow/lcars-elbow.component';
+
+// Views / Terminals
+import { CommandViewComponent } from './views/command-view/command-view.component';
+import { TacticalViewComponent } from './views/tactical-view/tactical-view.component';
+
+@NgModule({
+  declarations: [
+    AppComponent,
+    LcarsElbowComponent,
+    CommandViewComponent,
+    TacticalViewComponent // Registering our new security terminal
+  ],
+  imports: [
+    BrowserModule,
+    AppRoutingModule
+  ],
+  providers: [],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }
