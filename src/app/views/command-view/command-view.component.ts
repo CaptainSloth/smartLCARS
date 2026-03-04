@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { HomeAssistantService } from '../../services/home-assistant.service';
+import { AudioService } from '../../services/audio.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -14,7 +15,22 @@ export class CommandViewComponent implements OnInit, OnDestroy {
   public mainLightEntityId = 'light.main_room'; 
   public mainLightState: string = 'unavailable';
 
-  constructor(private haService: HomeAssistantService) {}
+  constructor(
+  private haService: HomeAssistantService,
+  private audioService: AudioService // Inject the new service
+) {}
+
+toggleLight(): void {
+  if (this.mainLightState === 'unavailable') {
+    this.audioService.playError(); // Play error sound if unavailable
+    return;
+  }
+  
+  this.audioService.playChirp(); // Play standard chirp on valid interaction
+  
+  const service = this.mainLightState === 'on' ? 'turn_off' : 'turn_on';
+  this.haService.executeCommand('light', service, this.mainLightEntityId);
+}
 
   ngOnInit(): void {
     // Subscribe to real-time state changes from the WebSocket connection
@@ -23,16 +39,6 @@ export class CommandViewComponent implements OnInit, OnDestroy {
         this.mainLightState = entities[this.mainLightEntityId].state;
       }
     });
-  }
-
-  toggleLight(): void {
-    if (this.mainLightState === 'unavailable') return;
-    
-    // Determine the correct service call based on the current state
-    const service = this.mainLightState === 'on' ? 'turn_off' : 'turn_on';
-    
-    // Execute the command via the HomeAssistantService
-    this.haService.executeCommand('light', service, this.mainLightEntityId);
   }
 
   ngOnDestroy(): void {
