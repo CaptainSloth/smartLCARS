@@ -13,6 +13,7 @@ import { CommandViewComponent } from './views/command-view/command-view.componen
 import { TacticalViewComponent } from './views/tactical-view/tactical-view.component';
 import { EnvironmentalViewComponent } from './views/environmental-view/environmental-view.component';
 import { EngineeringViewComponent } from './views/engineering-view/engineering-view.component';
+import { SectorViewComponent } from './views/sector-view/sector-view.component';
 
 @NgModule({
   declarations: [
@@ -22,7 +23,8 @@ import { EngineeringViewComponent } from './views/engineering-view/engineering-v
     CommandViewComponent,
     TacticalViewComponent,
     EnvironmentalViewComponent,
-    EngineeringViewComponent
+    EngineeringViewComponent,
+    SectorViewComponent
   ],
   imports: [
     BrowserModule,

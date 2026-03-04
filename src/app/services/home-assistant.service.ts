@@ -18,6 +18,11 @@ export class HomeAssistantService implements OnDestroy {
   
   // Expose real-time entity states to the rest of the application
   public entities$ = new BehaviorSubject<HassEntities | null>(null);
+  
+  // Store the base URL and Registry Data
+  public haBaseUrl: string = '';
+  public areas$ = new BehaviorSubject<any[]>([]);
+  public entityRegistry$ = new BehaviorSubject<any[]>([]);
 
   constructor() {}
 
@@ -26,6 +31,9 @@ export class HomeAssistantService implements OnDestroy {
    */
   async connect(haUrl: string, token: string): Promise<void> {
     try {
+      // Extract http://IP:PORT from the ws:// URL to fix camera images
+      this.haBaseUrl = haUrl.replace('ws://', 'http://').replace('wss://', 'https://').replace('/api/websocket', '');
+
       const auth = createLongLivedTokenAuth(haUrl, token);
       this.connection = await createConnection({ auth });
       
@@ -33,6 +41,18 @@ export class HomeAssistantService implements OnDestroy {
       subscribeEntities(this.connection, (entities: HassEntities) => {
         this.entities$.next(entities);
       });
+
+      // Subscribe to Area and Entity lists for the new Sectors View via raw messages
+      // as older versions of home-assistant-js-websocket might not export the helpers
+      this.connection.subscribeMessage(
+        (areas: any) => this.areas$.next(areas),
+        { type: 'config/area_registry/list' }
+      );
+
+      this.connection.subscribeMessage(
+        (entities: any) => this.entityRegistry$.next(entities),
+        { type: 'config/entity_registry/list' }
+      );
       
       console.log('LCARS Mainframe: Data link established.');
     } catch (error) {

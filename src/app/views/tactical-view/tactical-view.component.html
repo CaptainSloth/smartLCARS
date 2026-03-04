@@ -4,10 +4,10 @@
     <div class="sensor-grid">
       <div *ngFor="let cam of cameras" class="video-feed-container bg-tan">
         <span class="feed-label">CAM // {{ cam.attributes.friendly_name || cam.entity_id }}</span>
-        <img *ngIf="cam.attributes.entity_picture" 
-             [src]="cam.attributes.entity_picture" 
+        <img *ngIf="cam.custom_picture_url" 
+             [src]="cam.custom_picture_url" 
              alt="Live Feed" class="live-feed">
-        <div *ngIf="!cam.attributes.entity_picture" class="static-noise">SIGNAL LOST</div>
+        <div *ngIf="!cam.custom_picture_url" class="static-noise">SIGNAL LOST</div>
       </div>
       <div *ngIf="cameras.length === 0" class="video-feed-container bg-purple">
          <div class="static-noise">NO CAMERAS DETECTED</div>

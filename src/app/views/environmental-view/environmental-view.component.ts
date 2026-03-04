@@ -14,6 +14,7 @@ export class EnvironmentalViewComponent implements OnInit, OnDestroy {
   // Arrays to hold our auto-discovered devices
   public thermostats: any[] = [];
   public tempSensors: any[] = [];
+  public weather: any[] = [];
 
   constructor(
     private haService: HomeAssistantService,
@@ -27,6 +28,7 @@ export class EnvironmentalViewComponent implements OnInit, OnDestroy {
 
       // Auto-discover all climate control devices
       this.thermostats = this.haService.getEntitiesByDomain('climate');
+      this.weather = this.haService.getEntitiesByDomain('weather');
       
       // Auto-discover sensors, but filter specifically for temperature sensors
       this.tempSensors = this.haService.getEntitiesByDomain('sensor')

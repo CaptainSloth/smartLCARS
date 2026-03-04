@@ -37,6 +37,9 @@ export class MainMenuComponent implements OnInit, OnDestroy {
     // Main Operations is always available
     menus.push({ label: 'COMMAND', route: '/command', color: 'bg-orange' });
 
+    // Deck Sectors is always available
+    menus.push({ label: 'DECK SECTORS', route: '/sectors', color: 'bg-gold' });
+
     // Auto-Discover: Show Environmental if climate, weather, or fans exist
     if (domains.has('climate') || domains.has('weather') || domains.has('fan')) {
       menus.push({ label: 'ENVIRONMENT', route: '/environmental', color: 'bg-tan' });
