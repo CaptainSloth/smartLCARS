@@ -110,3 +110,63 @@
 .flex-grow {
   flex-grow: 1;
 }
+
+// Make the small feeds look clickable
+.clickable-feed {
+  cursor: pointer;
+  transition: filter 0.2s;
+  &:hover {
+    filter: brightness(1.2);
+  }
+}
+
+/* --- Main Viewer Modal Overlay --- */
+.lcars-viewer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.9); // Deep space black with slight transparency
+  z-index: 9999; // Ensure it sits on top of everything
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+}
+
+.lcars-viewer-frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px; // Prevent it from stretching too far on ultra-wide monitors
+  max-height: 90vh;
+  gap: $lcars-gap;
+}
+
+.viewer-header, .viewer-footer {
+  display: flex;
+  gap: $lcars-gap;
+}
+
+.viewer-header .lcars-block {
+  border-top-left-radius: 50px;
+  border-bottom-left-radius: 50px;
+}
+
+.viewer-footer .lcars-block {
+  border-top-right-radius: 50px;
+  border-bottom-right-radius: 50px;
+}
+
+.viewer-feed {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; // Ensure the whole camera ratio fits without getting chopped
+  background-color: #050505;
+  border: 4px solid $lcars-purple;
+  border-radius: 20px;
+  
+  // Maintain that DS9 aesthetic filter on the large feed
+  filter: grayscale(20%) sepia(10%) hue-rotate(280deg);
+}

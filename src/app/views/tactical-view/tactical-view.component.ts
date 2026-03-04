@@ -13,6 +13,9 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
   
   public cameras: any[] = [];
   public locks: any[] = [];
+  
+  // Track the currently expanded camera feed
+  public activeViewerCam: any = null; 
 
   constructor(
     private haService: HomeAssistantService,
@@ -36,6 +39,19 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
         return { ...cam, custom_picture_url: picUrl };
       });
     });
+  }
+
+  // Open the full-screen viewer
+  openViewer(cam: any): void {
+    if (!cam.attributes.entity_picture) return; // Don't open if there's no signal
+    this.audioService.playChirp();
+    this.activeViewerCam = cam;
+  }
+
+  // Close the full-screen viewer
+  closeViewer(): void {
+    this.audioService.playChirp();
+    this.activeViewerCam = null;
   }
 
   toggleLock(entityId: string, currentState: string): void {
