@@ -1,6 +1,15 @@
-# smartLCARS
+<p align="center">
+  <img src="https://github.com/CaptainSloth/smartLCARS/blob/master/src/assets/smartlcars-logo.svg?raw=true" alt="smartLCARS Icon" width="128" />
+</p>
 
-**smartLCARS** is a platform-agnostic, Star Trek-themed (LCARS) dashboard for Home Assistant. Built with Angular and Electron, it provides a high-fidelity interface for monitoring and controlling your smart home with an authentic 24th-century aesthetic.
+<h1 align="center">smartLCARS</h1>
+
+<p align="center">
+  **smartLCARS** is a platform-agnostic, Star Trek-themed (LCARS) dashboard for Home Assistant. Built with Angular and Electron, it provides a high-fidelity interface for monitoring and controlling your smart home with an authentic 24th-century aesthetic.
+</p>
+
+
+
 
 ## 🚀 Key Features
 
