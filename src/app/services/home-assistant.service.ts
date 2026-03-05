@@ -27,6 +27,9 @@ export class HomeAssistantService implements OnDestroy {
 
   // NEW: Persistent Storage for the Command Grid
   public pinnedEntities$ = new BehaviorSubject<string[]>(this.loadPinnedEntities());
+  
+  // NEW: Real-time connection tracker
+  public connectionStatus$ = new BehaviorSubject<'connected' | 'disconnected' | 'connecting'>('disconnected');
 
   constructor() {}
 
@@ -57,6 +60,8 @@ export class HomeAssistantService implements OnDestroy {
    * Initializes the WebSocket connection to Home Assistant.
    */
   async connect(haUrl: string, token: string): Promise<void> {
+    this.connectionStatus$.next('connecting'); // Tell the UI we are trying
+    
     try {
       // Extract http://IP:PORT from the ws:// URL to fix camera images
       this.haBaseUrl = haUrl.replace('ws://', 'http://').replace('wss://', 'https://').replace('/api/websocket', '');
@@ -85,8 +90,11 @@ export class HomeAssistantService implements OnDestroy {
       }
       
       console.log('LCARS Mainframe: Data link established.');
+      this.connectionStatus$.next('connected'); // SUCCESS!
+      
     } catch (error) {
       console.error('LCARS Mainframe: Connection failed.', error);
+      this.connectionStatus$.next('disconnected'); // FAILURE!
     }
   }
 
