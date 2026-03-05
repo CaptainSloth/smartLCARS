@@ -17,13 +17,16 @@ function createWindow() {
     }
   });
 
-  // For development, you'd typically point this to http://localhost:4200
-  // For production, point it to the compiled Angular output:
-  // win.loadFile(path.join(__dirname, 'dist/lcars-dashboard/index.html'));
-  win.loadURL('http://localhost:4200');
+  // Check if we are running in development or production
+  const isDev = !app.isPackaged;
 
-  // Open DevTools for connection debugging
-  win.webContents.openDevTools();
+  if (isDev) {
+    win.loadURL('http://localhost:4200');
+    win.webContents.openDevTools();
+  } else {
+    // In production, load the compiled Angular index.html
+    win.loadFile(path.join(__dirname, 'dist/temp-angular-app/index.html')); 
+  }
 
   // IPC Listeners for custom LCARS window controls
   ipcMain.on('window-minimize', () => win.minimize());
