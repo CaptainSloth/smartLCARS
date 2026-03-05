@@ -24,11 +24,20 @@
           *ngFor="let entity of activeEntities"
           class="lcars-btn"
           [ngClass]="['on', 'locked', 'playing', 'home'].includes(entity.state) ? 'bg-gold' : 'bg-tan'"
-          (click)="executeAction(entity)"
-          (contextmenu)="onContextMenu($event, entity)">
+          
+          (contextmenu)="onContextMenu($event, entity)" 
+          (pointerdown)="onPointerDown($event, entity)"
+          (pointerup)="onPointerUp()"
+          (pointerleave)="onPointerUp()"
+          (pointercancel)="onPointerUp()"
+          (dragstart)="$event.preventDefault()"
+          (click)="executeAction(entity)">
+          
           {{ entity.attributes.friendly_name || entity.entity_id }}
           <span class="state-indicator">[{{ entity.state }}]</span>
+          
         </button>
+        
         <div *ngIf="activeEntities.length === 0" class="text-red">NO CONTROLLABLE SYSTEMS IN SECTOR</div>
       </div>
     </div>
