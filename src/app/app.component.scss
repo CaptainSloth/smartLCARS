@@ -1,7 +1,51 @@
+@import '../styles.scss';
+
 :host {
   display: block;
   height: 100vh;
   width: 100vw;
   overflow: hidden;
   background-color: #000;
+}
+
+.lcars-connecting-screen {
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+  background-color: $lcars-bg;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  font-size: 2rem;
+}
+
+.connection-indicator {
+  position: fixed; bottom: 20px; right: 20px;
+  display: flex; align-items: center; gap: 12px;
+  background-color: rgba(0, 0, 0, 0.9);
+  padding: 10px 25px;
+  border-radius: 50px;
+  border: 2px solid $lcars-purple;
+  z-index: 9999;
+}
+
+.indicator-dot { width: 15px; height: 15px; border-radius: 50%; }
+.indicator-text { font-size: 1.2rem; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+
+.bg-green { background-color: #28a745; }
+.text-green { color: #28a745; }
+.bg-red { background-color: $lcars-red; }
+.text-red { color: $lcars-red; }
+.bg-gold { background-color: $lcars-gold; }
+
+.retry-btn {
+  background: transparent; border: none; color: $lcars-orange;
+  font-size: 1.5rem; cursor: pointer; padding: 0; display: flex;
+  &:active { filter: brightness(1.5); }
+}
+
+.lcars-blink {
+  animation: lcars-blink-anim 1s infinite;
+}
+
+@keyframes lcars-blink-anim {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
 }

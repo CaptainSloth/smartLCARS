@@ -27,14 +27,25 @@ export class HomeAssistantService implements OnDestroy {
 
   // NEW: Persistent Storage for the Command Grid
   public pinnedEntities$ = new BehaviorSubject<string[]>(this.loadPinnedEntities());
+  
+  // NEW: Real-time connection tracker
+  public connectionStatus$ = new BehaviorSubject<'connected' | 'disconnected' | 'connecting'>('disconnected');
 
   constructor() {}
 
   // NEW: Read saved layout from local storage
-  private loadPinnedEntities(): string[] {
-    const stored = localStorage.getItem('lcars_command_grid');
-    return stored ? JSON.parse(stored) : [];
-  }
+    private loadPinnedEntities(): string[] {
+      try {
+        // NEW: SSR Guard
+        if (typeof localStorage === 'undefined') return [];
+  
+        const stored = localStorage.getItem('lcars_command_grid');
+        return stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        console.warn('LCARS Mainframe: Memory core corrupted. Resetting grid.');
+        return [];
+      }
+    }
 
   // NEW: Toggle pinning and save to local storage
   public togglePinEntity(entityId: string): void {
@@ -57,6 +68,8 @@ export class HomeAssistantService implements OnDestroy {
    * Initializes the WebSocket connection to Home Assistant.
    */
   async connect(haUrl: string, token: string): Promise<void> {
+    this.connectionStatus$.next('connecting'); // Tell the UI we are trying
+    
     try {
       // Extract http://IP:PORT from the ws:// URL to fix camera images
       this.haBaseUrl = haUrl.replace('ws://', 'http://').replace('wss://', 'https://').replace('/api/websocket', '');
@@ -85,8 +98,11 @@ export class HomeAssistantService implements OnDestroy {
       }
       
       console.log('LCARS Mainframe: Data link established.');
+      this.connectionStatus$.next('connected'); // SUCCESS!
+      
     } catch (error) {
       console.error('LCARS Mainframe: Connection failed.', error);
+      this.connectionStatus$.next('disconnected'); // FAILURE!
     }
   }
 

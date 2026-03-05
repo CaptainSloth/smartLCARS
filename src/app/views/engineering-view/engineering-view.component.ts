@@ -19,11 +19,21 @@ export class EngineeringViewComponent implements OnInit, OnDestroy {
   }
 
   async fetchTelemetry(): Promise<void> {
+    // Only attempt to fetch if the bridge exists (Desktop Mode)
     if (window.electronAPI && window.electronAPI.getSystemStats) {
-      const stats = await window.electronAPI.getSystemStats();
-      this.memUsage = stats.memPercentage;
-      this.cpuLoad = stats.cpuLoad;
-      this.uptime = stats.uptime;
+      try {
+        const stats = await window.electronAPI.getSystemStats();
+        this.memUsage = stats.memPercentage;
+        this.cpuLoad = stats.cpuLoad;
+        this.uptime = stats.uptime;
+      } catch (e) {
+        console.error('LCARS: Telemetry fetch failed', e);
+      }
+    } else {
+      // Fallback for Web Mode
+      this.memUsage = 'N/A';
+      this.cpuLoad = 'WEB';
+      this.uptime = 0; // Or track the time since the webpage was loaded
     }
   }
 

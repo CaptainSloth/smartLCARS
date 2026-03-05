@@ -7,21 +7,42 @@ import { HomeAssistantService } from './services/home-assistant.service';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent implements OnInit {
-  
-  constructor(private haService: HomeAssistantService) {}
+  public connectionStatus: 'connected' | 'disconnected' | 'connecting' = 'disconnected';
 
-  async ngOnInit(): Promise<void> {
+  constructor(public haService: HomeAssistantService) {}
+
+  ngOnInit(): void {
+    // Listen to the live status
+    this.haService.connectionStatus$.subscribe(status => {
+      this.connectionStatus = status;
+    });
+
+    this.attemptConnection();
+  }
+
+  async attemptConnection(): Promise<void> {
+    // NEW: Guard against Angular Server-Side Rendering crashes
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+      return; 
+    }
+
     try {
-      // Safely request credentials from the Node.js backend
-      const config = await window.electronAPI.getConfig();
+      if (window.electronAPI && window.electronAPI.getConfig) {
+        const config = await window.electronAPI.getConfig();
+        if (config.HA_URL && config.HA_TOKEN) {
+          this.haService.connect(config.HA_URL, config.HA_TOKEN);
+          return;
+        }
+      } 
       
-      if (config.HA_URL && config.HA_TOKEN) {
-        this.haService.connect(config.HA_URL, config.HA_TOKEN);
-      } else {
-        console.error('LCARS Mainframe: Core configuration missing from .env file.');
+      // Web Fallback: Try to connect quietly if credentials exist in memory
+      const webUrl = localStorage.getItem('LCARS_WEB_URL');
+      const webToken = localStorage.getItem('LCARS_WEB_TOKEN');
+      if (webUrl && webToken) {
+        this.haService.connect(webUrl, webToken);
       }
     } catch (error) {
-      console.error('LCARS Mainframe: Bridge communication failure.', error);
+      console.warn('LCARS: No automatic connection available.');
     }
   }
 }

@@ -1,14 +1,36 @@
 {
   "name": "smartLCARS",
   "version": "1.0.0",
+  "description": "LCARS Smart Home Dashboard",
   "main": "main.js",
   "scripts": {
     "ng": "ng",
-    "build": "ng build",
-    "start": "concurrently \"ng serve\" \"wait-on http://localhost:4200 && electron .\""
+    "start": "concurrently \"ng serve\" \"wait-on http://localhost:4200 && electron .\"",
+    "build:web": "ng build --base-href /",
+    "build:desktop": "ng build --base-href ./ && electron-builder"
+  },
+  "build": {
+    "appId": "com.captainsloth.smartlcars",
+    "productName": "smartLCARS",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/temp-angular-app/**/*",
+      "main.js",
+      "preload.js",
+      ".env"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    }
   },
   "dependencies": {
-	"@angular/animations": "^15.0.0",
+    "@angular/animations": "^15.0.0",
     "@angular/common": "^15.0.0",
     "@angular/compiler": "^15.0.0",
     "@angular/core": "^15.0.0",
@@ -16,17 +38,20 @@
     "@angular/platform-browser": "^15.0.0",
     "@angular/platform-browser-dynamic": "^15.0.0",
     "@angular/router": "^15.0.0",
+    "dotenv": "^17.3.1",
+    "home-assistant-js-websocket": "^9.6.0",
     "rxjs": "~7.5.0",
     "tslib": "^2.3.0",
-    "zone.js": "~0.12.0",
-    "dotenv": "^17.3.1",
-    "home-assistant-js-websocket": "^9.6.0"
+    "zone.js": "~0.12.0"
   },
   "devDependencies": {
-	"@angular-devkit/build-angular": "^15.0.4",
+    "@angular-devkit/build-angular": "^15.0.4",
     "@angular/cli": "~15.0.4",
     "@angular/compiler-cli": "^15.0.0",
     "@types/jasmine": "~4.3.0",
+    "concurrently": "^8.2.2",
+    "electron": "^29.0.0",
+    "electron-builder": "^24.13.3",
     "jasmine-core": "~4.5.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.1.0",
@@ -34,8 +59,6 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.0.0",
     "typescript": "~4.8.2",
-    "concurrently": "^8.2.2",
-    "electron": "^29.0.0",
     "wait-on": "^7.2.0"
   }
 }
