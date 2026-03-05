@@ -5,15 +5,14 @@ const os = require('os');
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1280,
+    width: 1200,
     height: 800,
-    frame: false, // Removes OS window chrome for full LCARS immersion
-    backgroundColor: '#000000', // LCARS interfaces demand a pure black canvas
+    frame: false, // Assuming you hid the default OS frame earlier!
+    icon: path.join(__dirname, 'build/icon.png'), // NEW: Points to your app icon
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
-      contextIsolation: true,
-      sandbox: true
+      contextIsolation: true
     }
   });
 
