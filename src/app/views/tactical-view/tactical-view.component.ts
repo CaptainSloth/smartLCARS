@@ -59,18 +59,18 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
   // Open the full-screen viewer
   openViewer(cam: any): void {
     if (!cam.attributes.entity_picture) return; // Don't open if there's no signal
-    this.audioService.playChirp();
+    this.audioService.playAction(); // CHANGED FROM playChirp()
     this.activeViewerCam = cam;
   }
 
   // Close the full-screen viewer
   closeViewer(): void {
-    this.audioService.playChirp();
+    this.audioService.playChirp(); // Keep as standard chirp for closing
     this.activeViewerCam = null;
   }
 
   toggleLock(entityId: string, currentState: string): void {
-    this.audioService.playChirp();
+    this.audioService.playAction(); // CHANGED FROM playChirp()
     const service = currentState === 'locked' ? 'unlock' : 'lock';
     this.haService.executeCommand('lock', service, entityId);
   }

@@ -99,7 +99,7 @@ export class SectorViewComponent implements OnInit, OnDestroy {
       return; 
     }
 
-    this.audioService.playChirp();
+    this.audioService.playAction(); // CHANGED FROM playChirp()
     const domain = entity.entity_id.split('.')[0];
     
     let service = 'turn_on';
