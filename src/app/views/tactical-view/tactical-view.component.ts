@@ -13,6 +13,9 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
   
   public cameras: any[] = [];
   public locks: any[] = [];
+  
+  // Track the currently expanded camera feed
+  public activeViewerCam: any = null; 
 
   constructor(
     private haService: HomeAssistantService,
@@ -27,15 +30,43 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
       
       this.locks = this.haService.getEntitiesByDomain('lock');
 
-      // FIX: Map the cameras and inject the Base URL into relative image paths
+      // Map cameras with both a static snapshot and a live video stream
       this.cameras = this.haService.getEntitiesByDomain('camera').map(cam => {
         let picUrl = cam.attributes.entity_picture;
+        
         if (picUrl && picUrl.startsWith('/')) {
-          return { ...cam, custom_picture_url: this.haService.haBaseUrl + picUrl };
+          const snapshotUrl = this.haService.haBaseUrl + picUrl;
+          
+          // Home Assistant's native MJPEG stream endpoint
+          const liveStreamUrl = snapshotUrl.replace('/api/camera_proxy/', '/api/camera_proxy_stream/');
+          
+          return { 
+            ...cam, 
+            custom_picture_url: snapshotUrl, 
+            live_stream_url: liveStreamUrl 
+          };
         }
-        return { ...cam, custom_picture_url: picUrl };
+        
+        return { 
+          ...cam, 
+          custom_picture_url: picUrl,
+          live_stream_url: picUrl 
+        };
       });
     });
+  }
+
+  // Open the full-screen viewer
+  openViewer(cam: any): void {
+    if (!cam.attributes.entity_picture) return; // Don't open if there's no signal
+    this.audioService.playChirp();
+    this.activeViewerCam = cam;
+  }
+
+  // Close the full-screen viewer
+  closeViewer(): void {
+    this.audioService.playChirp();
+    this.activeViewerCam = null;
   }
 
   toggleLock(entityId: string, currentState: string): void {

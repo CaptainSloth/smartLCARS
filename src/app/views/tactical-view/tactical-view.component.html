@@ -2,7 +2,9 @@
   <div class="lcars-tactical-layout">
     
     <div class="sensor-grid">
-      <div *ngFor="let cam of cameras" class="video-feed-container bg-tan">
+      <div *ngFor="let cam of cameras" 
+           class="video-feed-container bg-tan clickable-feed"
+           (click)="openViewer(cam)">
         <span class="feed-label">CAM // {{ cam.attributes.friendly_name || cam.entity_id }}</span>
         <img *ngIf="cam.custom_picture_url" 
              [src]="cam.custom_picture_url" 
@@ -33,3 +35,22 @@
     </div>
   </div>
 </app-lcars-elbow>
+
+<div class="lcars-viewer-overlay" *ngIf="activeViewerCam">
+  <div class="lcars-viewer-frame">
+    
+    <div class="viewer-header">
+      <div class="lcars-block bg-purple flex-grow lcars-text-end">
+        MAIN VIEWER // {{ activeViewerCam.attributes.friendly_name || activeViewerCam.entity_id }}
+      </div>
+    </div>
+
+    <img [src]="activeViewerCam.live_stream_url" class="viewer-feed">
+
+    <div class="viewer-footer">
+      <button class="lcars-btn bg-red" (click)="closeViewer()">CLOSE LINK</button>
+      <div class="lcars-block bg-tan flex-grow"></div>
+    </div>
+
+  </div>
+</div>
