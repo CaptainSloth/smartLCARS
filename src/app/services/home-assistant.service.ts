@@ -34,10 +34,18 @@ export class HomeAssistantService implements OnDestroy {
   constructor() {}
 
   // NEW: Read saved layout from local storage
-  private loadPinnedEntities(): string[] {
-    const stored = localStorage.getItem('lcars_command_grid');
-    return stored ? JSON.parse(stored) : [];
-  }
+    private loadPinnedEntities(): string[] {
+      try {
+        // NEW: SSR Guard
+        if (typeof localStorage === 'undefined') return [];
+  
+        const stored = localStorage.getItem('lcars_command_grid');
+        return stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        console.warn('LCARS Mainframe: Memory core corrupted. Resetting grid.');
+        return [];
+      }
+    }
 
   // NEW: Toggle pinning and save to local storage
   public togglePinEntity(entityId: string): void {

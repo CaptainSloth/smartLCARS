@@ -17,8 +17,11 @@ export class LoginViewComponent implements OnInit {
   constructor(private haService: HomeAssistantService, private audioService: AudioService) {}
 
   ngOnInit() {
-    this.haUrl = localStorage.getItem('LCARS_WEB_URL') || '';
-    this.haToken = localStorage.getItem('LCARS_WEB_TOKEN') || '';
+    // NEW: SSR Guard
+    if (typeof localStorage !== 'undefined') {
+      this.haUrl = localStorage.getItem('LCARS_WEB_URL') || '';
+      this.haToken = localStorage.getItem('LCARS_WEB_TOKEN') || '';
+    }
   }
 
   // Update values from standard physical keyboard typing
@@ -50,8 +53,11 @@ export class LoginViewComponent implements OnInit {
 
   connect() {
     this.audioService.playAction();
-    localStorage.setItem('LCARS_WEB_URL', this.haUrl);
-    localStorage.setItem('LCARS_WEB_TOKEN', this.haToken);
+    // NEW: SSR Guard
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('LCARS_WEB_URL', this.haUrl);
+      localStorage.setItem('LCARS_WEB_TOKEN', this.haToken);
+    }
     this.haService.connect(this.haUrl, this.haToken);
   }
 }
