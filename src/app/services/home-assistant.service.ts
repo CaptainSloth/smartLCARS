@@ -25,7 +25,33 @@ export class HomeAssistantService implements OnDestroy {
   public deviceRegistry$ = new BehaviorSubject<any[]>([]);
   public entityRegistry$ = new BehaviorSubject<any[]>([]);
 
+  // NEW: Persistent Storage for the Command Grid
+  public pinnedEntities$ = new BehaviorSubject<string[]>(this.loadPinnedEntities());
+
   constructor() {}
+
+  // NEW: Read saved layout from local storage
+  private loadPinnedEntities(): string[] {
+    const stored = localStorage.getItem('lcars_command_grid');
+    return stored ? JSON.parse(stored) : [];
+  }
+
+  // NEW: Toggle pinning and save to local storage
+  public togglePinEntity(entityId: string): void {
+    let current = this.pinnedEntities$.getValue();
+    if (current.includes(entityId)) {
+      current = current.filter(id => id !== entityId);
+    } else {
+      current.push(entityId);
+    }
+    localStorage.setItem('lcars_command_grid', JSON.stringify(current));
+    this.pinnedEntities$.next(current);
+  }
+
+  // NEW: Helper check
+  public isPinned(entityId: string): boolean {
+    return this.pinnedEntities$.getValue().includes(entityId);
+  }
 
   /**
    * Initializes the WebSocket connection to Home Assistant.

@@ -24,7 +24,8 @@
           *ngFor="let entity of activeEntities"
           class="lcars-btn"
           [ngClass]="['on', 'locked', 'playing', 'home'].includes(entity.state) ? 'bg-gold' : 'bg-tan'"
-          (click)="executeAction(entity)">
+          (click)="executeAction(entity)"
+          (contextmenu)="onContextMenu($event, entity)">
           {{ entity.attributes.friendly_name || entity.entity_id }}
           <span class="state-indicator">[{{ entity.state }}]</span>
         </button>
@@ -35,3 +36,27 @@
   </div>
 
 </app-lcars-elbow>
+
+<div class="lcars-viewer-overlay" *ngIf="entityToPin">
+  <div class="lcars-viewer-frame" style="max-width: 600px;">
+    
+    <div class="viewer-header">
+      <div class="lcars-block bg-purple flex-grow lcars-text-end">SYSTEM ASSIGNMENT</div>
+    </div>
+
+    <div class="viewer-feed" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;">
+       <h2 class="text-orange" style="margin-bottom: 20px; font-size: 2rem;">
+         {{ entityToPin.attributes.friendly_name || entityToPin.entity_id }}
+       </h2>
+       <button class="lcars-btn" [ngClass]="entityIsPinned ? 'bg-red' : 'bg-gold'" (click)="togglePin()">
+         {{ entityIsPinned ? 'REMOVE FROM MAIN OPERATIONS' : 'BIND TO MAIN OPERATIONS' }}
+       </button>
+    </div>
+
+    <div class="viewer-footer">
+      <button class="lcars-btn bg-tan" (click)="closePinModal()">CANCEL INITIALIZATION</button>
+      <div class="lcars-block bg-purple flex-grow"></div>
+    </div>
+
+  </div>
+</div>

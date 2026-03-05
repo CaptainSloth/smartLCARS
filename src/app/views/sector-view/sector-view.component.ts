@@ -15,6 +15,9 @@ export class SectorViewComponent implements OnInit, OnDestroy {
   public activeArea: any = null;
   public activeEntities: any[] = [];
 
+  public entityToPin: any = null;
+  public entityIsPinned: boolean = false;
+
   constructor(
     private haService: HomeAssistantService,
     private audioService: AudioService
@@ -29,6 +32,25 @@ export class SectorViewComponent implements OnInit, OnDestroy {
     this.subs.add(this.haService.entities$.subscribe(() => {
       if (this.activeArea) this.loadSector(this.activeArea);
     }));
+  }
+
+  // Intercept long-press/right-click
+  onContextMenu(event: MouseEvent, entity: any): void {
+    event.preventDefault(); // Stop the default browser context menu from appearing
+    this.audioService.playChirp();
+    this.entityToPin = entity;
+    this.entityIsPinned = this.haService.isPinned(entity.entity_id);
+  }
+
+  closePinModal(): void {
+    this.audioService.playChirp();
+    this.entityToPin = null;
+  }
+
+  togglePin(): void {
+    this.audioService.playChirp();
+    this.haService.togglePinEntity(this.entityToPin.entity_id);
+    this.closePinModal();
   }
 
   // NEW: Only chirp when physically clicked by the user
