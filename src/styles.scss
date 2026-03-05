@@ -25,3 +25,51 @@ body, html {
   text-shadow: none;
   box-shadow: none;
 }
+
+/* --- GLOBAL LCARS MODAL OVERLAY --- */
+.lcars-viewer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.9); // Blackout background
+  z-index: 9999; // Forces it to the very top layer
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+}
+
+.lcars-viewer-frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
+  max-height: 90vh;
+  gap: $lcars-gap;
+}
+
+.viewer-header, .viewer-footer {
+  display: flex;
+  gap: $lcars-gap;
+}
+
+.viewer-header .lcars-block {
+  border-top-left-radius: 50px;
+  border-bottom-left-radius: 50px;
+}
+
+.viewer-footer .lcars-block {
+  border-top-right-radius: 50px;
+  border-bottom-right-radius: 50px;
+}
+
+.viewer-feed {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #050505;
+  border: 4px solid $lcars-purple;
+  border-radius: 20px;
+}
