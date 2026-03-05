@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { HomeAssistantService } from '../../services/home-assistant.service';
 import { AudioService } from '../../services/audio.service';
 import { Subscription } from 'rxjs';
@@ -15,70 +15,124 @@ export class SectorViewComponent implements OnInit, OnDestroy {
   public activeArea: any = null;
   public activeEntities: any[] = [];
 
+  // Modal Variables
+  public entityToPin: any = null;
+  public entityIsPinned: boolean = false;
+
+  // Pointer Timing Variables
+  private pressTimer: any;
+  public isLongPress: boolean = false;
+
   constructor(
     private haService: HomeAssistantService,
-    private audioService: AudioService
+    private audioService: AudioService,
+    private cdr: ChangeDetectorRef // CRITICAL: Forces Angular to draw the modal
   ) {}
 
   ngOnInit(): void {
     this.subs.add(this.haService.areas$.subscribe(areas => {
       this.areas = areas;
+      this.cdr.detectChanges();
     }));
 
-    // Re-evaluate the active area when the live entity state updates
     this.subs.add(this.haService.entities$.subscribe(() => {
-      if (this.activeArea) this.loadSector(this.activeArea);
+      if (this.activeArea) {
+        this.loadSector(this.activeArea);
+        this.cdr.detectChanges();
+      }
     }));
   }
 
-  // NEW: Only chirp when physically clicked by the user
+  // --- 1. INSTANT RIGHT-CLICK (MOUSE) ---
+  onContextMenu(event: MouseEvent, entity: any): void {
+    event.preventDefault(); // Stop standard Windows browser menu
+    this.openAssignmentModal(entity);
+  }
+
+  // --- 2. 600ms LEFT-CLICK / TOUCH HOLD ---
+  onPointerDown(event: PointerEvent, entity: any): void {
+    // Ignore right clicks here (button 2) so it doesn't double-fire with contextmenu
+    if (event.button === 2) return;
+
+    this.isLongPress = false;
+
+    this.pressTimer = setTimeout(() => {
+      this.isLongPress = true;
+      this.openAssignmentModal(entity);
+    }, 600);
+  }
+
+  onPointerUp(): void {
+    // If you let go before 600ms, cancel the timer (normal tap)
+    if (this.pressTimer) {
+      clearTimeout(this.pressTimer);
+      this.pressTimer = null;
+    }
+  }
+
+  // --- MODAL CONTROLLER ---
+  openAssignmentModal(entity: any): void {
+    this.audioService.playChirp();
+    this.entityToPin = entity;
+    this.entityIsPinned = this.haService.isPinned(entity.entity_id);
+    
+    this.cdr.detectChanges(); // MAGIC BULLET: Tells Windows/Angular to display the modal NOW
+  }
+
+  closePinModal(): void {
+    this.audioService.playChirp();
+    this.entityToPin = null;
+    this.cdr.detectChanges();
+  }
+
+  togglePin(): void {
+    this.audioService.playChirp();
+    this.haService.togglePinEntity(this.entityToPin.entity_id);
+    this.closePinModal();
+  }
+
+  // --- STANDARD TAP ACTION ---
+  executeAction(entity: any): void {
+    // If we just finished holding the button for the modal, DO NOT toggle the light!
+    if (this.isLongPress) {
+      this.isLongPress = false; // Reset for next time
+      return; 
+    }
+
+    this.audioService.playAction(); // CHANGED FROM playChirp()
+    const domain = entity.entity_id.split('.')[0];
+    
+    let service = 'turn_on';
+    if (entity.state === 'on') service = 'turn_off';
+    if (domain === 'lock') service = entity.state === 'locked' ? 'unlock' : 'lock';
+
+    this.haService.executeCommand(domain, service, entity.entity_id);
+  }
+
+  // ... keep onSectorClick, loadSector, and ngOnDestroy exactly the same ...
   onSectorClick(area: any): void {
     this.audioService.playChirp();
     this.activeArea = area;
     this.loadSector(area);
   }
 
-  // UPDATED: Silent data reload, now checking Device relationships
   loadSector(area: any): void {
     this.activeArea = area;
-    
     const entityRegistry = this.haService.entityRegistry$.getValue();
     const deviceRegistry = this.haService.deviceRegistry$.getValue();
 
-    // 1. Find all physical Devices assigned to this Area
     const areaDeviceIds = new Set(
-      deviceRegistry
-        .filter((device: any) => device.area_id === area.area_id)
-        .map((device: any) => device.id)
+      deviceRegistry.filter((device: any) => device.area_id === area.area_id).map((device: any) => device.id)
     );
 
-    // 2. Find Entities directly in the Area OR belonging to a Device in the Area
-    const areaEntityIds = entityRegistry
-      .filter((regEntity: any) => {
-        return regEntity.area_id === area.area_id || 
-               (regEntity.device_id && areaDeviceIds.has(regEntity.device_id));
-      })
-      .map((regEntity: any) => regEntity.entity_id);
+    const areaEntityIds = entityRegistry.filter((regEntity: any) => {
+        return regEntity.area_id === area.area_id || (regEntity.device_id && areaDeviceIds.has(regEntity.device_id));
+      }).map((regEntity: any) => regEntity.entity_id);
 
-    // 3. Map to live states
     const liveStates = this.haService.entities$.getValue();
     if (liveStates) {
-      this.activeEntities = areaEntityIds
-        .map(id => liveStates[id])
-        .filter(state => state !== undefined);
+      this.activeEntities = areaEntityIds.map(id => liveStates[id]).filter(state => state !== undefined);
     }
-  }
-
-  executeAction(entity: any): void {
-    this.audioService.playChirp();
-    const domain = entity.entity_id.split('.')[0];
-    
-    // Auto-determine a simple toggle based on domain
-    let service = 'turn_on';
-    if (entity.state === 'on') service = 'turn_off';
-    if (domain === 'lock') service = entity.state === 'locked' ? 'unlock' : 'lock';
-
-    this.haService.executeCommand(domain, service, entity.entity_id);
   }
 
   ngOnDestroy(): void {

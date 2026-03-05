@@ -1,20 +1,79 @@
-<app-lcars-elbow title="COMMAND OPERATIONS">
+<app-lcars-elbow title="MAIN OPERATIONS">
   <div class="lcars-grid-content">
-    <div class="panel-section">
-      <h2 class="section-title">ILLUMINATION GRID</h2>
-      
-      <div class="button-grid">
-        <button 
-          *ngFor="let light of lights"
-          class="lcars-btn" 
-          [ngClass]="light.state === 'on' ? 'bg-gold' : 'bg-purple'"
-          (click)="toggleLight(light.entity_id, light.state)">
-          {{ light.attributes.friendly_name || light.entity_id }}
-          <span class="state-indicator">[{{ light.state }}]</span>
-        </button>
-
-        <button *ngIf="lights.length === 0" class="lcars-btn bg-red">NO LIGHTS DETECTED</button>
+    
+    <div class="empty-state" *ngIf="pinnedItems.length === 0">
+      <h1 class="text-orange lcars-blink">WARNING: CONSOLE UNASSIGNED</h1>
+      <div class="diagnostic-text bg-purple">
+        <p>NO SYSTEMS LINKED TO MAIN OPERATIONS GRID.</p>
+        <p>AWAITING AUTHORIZATION VECTOR.</p>
+        <br>
+        <p class="text-gold">>> ACCESS [DECK SECTORS] IN MAIN MENU</p>
+        <p class="text-gold">>> HOLD INITIALIZATION (LONG-PRESS/RIGHT-CLICK) ON ANY SYSTEM</p>
+        <p class="text-gold">>> SELECT [BIND TO MAIN OPERATIONS]</p>
       </div>
     </div>
+
+    <div class="panel-section" *ngIf="pinnedItems.length > 0">
+      <h2 class="section-title">ASSIGNED SYSTEMS</h2>
+      
+      <div class="mixed-grid">
+        <ng-container *ngFor="let entity of pinnedItems">
+
+          <div class="video-feed-container bg-tan" 
+               *ngIf="entity.entity_id.startsWith('camera.')"
+               (contextmenu)="onContextMenu($event, entity)"
+               (pointerdown)="onPointerDown($event, entity)"
+               (pointerup)="onPointerUp()"
+               (pointerleave)="onPointerUp()"
+               (pointercancel)="onPointerUp()"
+               (dragstart)="$event.preventDefault()">
+            <span class="feed-label">{{ entity.attributes.friendly_name || entity.entity_id }}</span>
+            <img *ngIf="entity.live_stream_url" [src]="entity.live_stream_url" class="live-feed">
+            <div *ngIf="!entity.live_stream_url" class="static-noise">SIGNAL LOST</div>
+          </div>
+
+          <button *ngIf="!entity.entity_id.startsWith('camera.')"
+                  class="lcars-btn" 
+                  [ngClass]="['on', 'locked', 'playing', 'home'].includes(entity.state) ? 'bg-gold' : 'bg-purple'"
+                  (contextmenu)="onContextMenu($event, entity)"
+                  (pointerdown)="onPointerDown($event, entity)"
+                  (pointerup)="onPointerUp()"
+                  (pointerleave)="onPointerUp()"
+                  (pointercancel)="onPointerUp()"
+                  (dragstart)="$event.preventDefault()"
+                  (click)="executeAction(entity)">
+            {{ entity.attributes.friendly_name || entity.entity_id }}
+            <span class="state-indicator">[{{ entity.state }}]</span>
+          </button>
+
+        </ng-container>
+      </div>
+    </div>
+
   </div>
 </app-lcars-elbow>
+
+<div class="lcars-viewer-overlay" *ngIf="entityToPin">
+  <div class="lcars-viewer-frame" style="max-width: 600px;">
+    
+    <div class="viewer-header">
+      <div class="lcars-block bg-purple flex-grow lcars-text-end">SYSTEM MANAGEMENT</div>
+    </div>
+
+    <div class="viewer-feed" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;">
+       <h2 class="text-orange" style="margin-bottom: 20px; font-size: 2rem;">
+         {{ entityToPin.attributes.friendly_name || entityToPin.entity_id }}
+       </h2>
+       
+       <button class="lcars-btn bg-red" (click)="togglePin()">
+         REMOVE FROM MAIN OPERATIONS
+       </button>
+    </div>
+
+    <div class="viewer-footer">
+      <button class="lcars-btn bg-tan" (click)="closePinModal()">CANCEL</button>
+      <div class="lcars-block bg-purple flex-grow"></div>
+    </div>
+
+  </div>
+</div>

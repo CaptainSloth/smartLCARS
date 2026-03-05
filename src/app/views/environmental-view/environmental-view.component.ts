@@ -38,7 +38,7 @@ export class EnvironmentalViewComponent implements OnInit, OnDestroy {
 
   // Example method for interacting with dynamically generated buttons
   adjustTemp(entityId: string, currentTemp: number, amount: number): void {
-    this.audioService.playChirp();
+    this.audioService.playAction(); // CHANGED FROM playChirp()
     const newTemp = currentTemp + amount;
     this.haService.executeCommand('climate', 'set_temperature', entityId, { temperature: newTemp });
   }
