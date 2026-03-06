@@ -1,23 +1,36 @@
 @import '../../../styles.scss';
 
-.sector-layout {
-  display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 30px;
+/* --- The Nested Scrolling Architecture --- */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Locks the component to exactly the height of the viewing screen */
 }
 
+.sector-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr; /* 250px for the nav, the rest for the buttons */
+  gap: 40px; 
+  flex-grow: 1;
+  min-height: 0; /* CRITICAL: Prevents the grid from vertically stretching past the monitor */
+}
+
+/* --- Sticky Headers (Updated) --- */
 .section-title {
   font-size: 1.8rem;
   margin: 0 0 20px 0;
   padding-bottom: 5px;
   border-bottom: 3px solid $lcars-orange;
   
-  /* The Sticky Header Protocol */
+  /* Locks the headers exactly to the top of their new scrolling containers */
   position: sticky;
-  top: -20px; /* Counteracts the padding of the lcars-content-screen */
-  background-color: $lcars-bg; /* Deep space black to hide the text scrolling underneath */
-  z-index: 10; /* Ensures the header floats above the scrolling buttons */
-  padding-top: 20px; /* Restores the visual spacing at the top */
+  top: 0; 
+  background-color: $lcars-bg; /* Deep space black so the buttons slide cleanly underneath */
+  z-index: 10; 
+  
+  /* Quick visual hack to ensure the black background covers everything while scrolling */
+  margin-top: -5px;
+  padding-top: 5px; 
 }
 
 .text-tan { color: $lcars-tan; }
@@ -27,8 +40,22 @@
 .area-menu, .area-content {
   display: flex;
   flex-direction: column;
-  gap: $lcars-gap;
+  height: 100%;
+  
+  /* Turns on independent scrolling for both columns! */
+  overflow-y: auto; 
+  padding-bottom: 40px; /* Gives you a nice margin at the absolute bottom of the scroll */
+  
+  /* Hides the ugly native scrollbars while preserving mouse/touch scrolling */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
+
+.area-menu { gap: 15px; }
+.area-content { gap: 15px; }
 
 .entity-grid {
   display: grid;
