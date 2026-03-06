@@ -14,7 +14,7 @@ function createWindow() {
     width: 1200,
     height: 800,
     frame: false, // Assuming you hid the default OS frame earlier!
-    icon: path.join(__dirname, 'build/icon.png'), // NEW: Points to your app icon
+    icon: path.join(__dirname, 'build/icon.png'), // Points to your app icon
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,

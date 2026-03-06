@@ -14,7 +14,7 @@ export class AudioService {
   }
 
   playChirp(): void { this.playSound('lcars-chirp.mp3'); }
-  playAction(): void { this.playSound('lcars-action.mp3'); } // NEW: System activation sound
+  playAction(): void { this.playSound('lcars-action.mp3'); } // System activation sound
   playError(): void { this.playSound('lcars-error.mp3'); }
 
   playAmbientHum(): void {

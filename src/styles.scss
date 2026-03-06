@@ -91,6 +91,6 @@ body, html {
   height: 100%;
   min-height: 0; /* Prevents Flexbox from forcing the container to expand */
   
-  /* NEW: The Magic Command. Crops the video feed natively to perfectly fit the UI block */
+  /* The Magic Command. Crops the video feed natively to perfectly fit the UI block */
   object-fit: cover; 
 }

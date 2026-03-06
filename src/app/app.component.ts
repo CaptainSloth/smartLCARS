@@ -21,7 +21,7 @@ export class AppComponent implements OnInit {
   }
 
   async attemptConnection(): Promise<void> {
-    // NEW: Guard against Angular Server-Side Rendering crashes
+    // Guard against Angular Server-Side Rendering crashes
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
       return; 
     }

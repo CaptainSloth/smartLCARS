@@ -17,7 +17,7 @@ export class LoginViewComponent implements OnInit {
   constructor(private haService: HomeAssistantService, private audioService: AudioService) {}
 
   ngOnInit() {
-    // NEW: SSR Guard
+    // SSR Guard
     if (typeof localStorage !== 'undefined') {
       this.haUrl = localStorage.getItem('LCARS_WEB_URL') || '';
       this.haToken = localStorage.getItem('LCARS_WEB_TOKEN') || '';
@@ -53,7 +53,7 @@ export class LoginViewComponent implements OnInit {
 
   connect() {
     this.audioService.playAction();
-    // NEW: SSR Guard
+    // SSR Guard
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('LCARS_WEB_URL', this.haUrl);
       localStorage.setItem('LCARS_WEB_TOKEN', this.haToken);
