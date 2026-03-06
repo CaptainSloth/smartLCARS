@@ -4,9 +4,10 @@ import { AudioService } from '../../services/audio.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-tactical-view',
-  templateUrl: './tactical-view.component.html',
-  styleUrls: ['./tactical-view.component.scss']
+    selector: 'app-tactical-view',
+    templateUrl: './tactical-view.component.html',
+    styleUrls: ['./tactical-view.component.scss'],
+    standalone: false
 })
 export class TacticalViewComponent implements OnInit, OnDestroy {
   private entitiesSub!: Subscription;

@@ -4,9 +4,10 @@ import { AudioService } from '../../services/audio.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-sector-view',
-  templateUrl: './sector-view.component.html',
-  styleUrls: ['./sector-view.component.scss']
+    selector: 'app-sector-view',
+    templateUrl: './sector-view.component.html',
+    styleUrls: ['./sector-view.component.scss'],
+    standalone: false
 })
 export class SectorViewComponent implements OnInit, OnDestroy {
   private subs: Subscription = new Subscription();

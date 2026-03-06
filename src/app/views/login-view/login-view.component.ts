@@ -3,9 +3,10 @@ import { HomeAssistantService } from '../../services/home-assistant.service';
 import { AudioService } from '../../services/audio.service';
 
 @Component({
-  selector: 'app-login-view',
-  templateUrl: './login-view.component.html',
-  styleUrls: ['./login-view.component.scss']
+    selector: 'app-login-view',
+    templateUrl: './login-view.component.html',
+    styleUrls: ['./login-view.component.scss'],
+    standalone: false
 })
 export class LoginViewComponent implements OnInit {
   public haUrl: string = '';

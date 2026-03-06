@@ -3,9 +3,10 @@ import { HomeAssistantService } from '../../services/home-assistant.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-lcars-elbow',
-  templateUrl: './lcars-elbow.component.html',
-  styleUrls: ['./lcars-elbow.component.scss']
+    selector: 'app-lcars-elbow',
+    templateUrl: './lcars-elbow.component.html',
+    styleUrls: ['./lcars-elbow.component.scss'],
+    standalone: false
 })
 export class LcarsElbowComponent implements OnInit, OnDestroy {
   @Input() title: string = 'LCARS MAINFRAME';

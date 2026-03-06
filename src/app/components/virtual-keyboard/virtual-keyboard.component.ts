@@ -2,9 +2,10 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { AudioService } from '../../services/audio.service';
 
 @Component({
-  selector: 'app-virtual-keyboard',
-  templateUrl: './virtual-keyboard.component.html',
-  styleUrls: ['./virtual-keyboard.component.scss']
+    selector: 'app-virtual-keyboard',
+    templateUrl: './virtual-keyboard.component.html',
+    styleUrls: ['./virtual-keyboard.component.scss'],
+    standalone: false
 })
 export class VirtualKeyboardComponent {
   @Output() keyPress = new EventEmitter<string>();

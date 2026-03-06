@@ -4,9 +4,10 @@ import { AudioService } from '../../services/audio.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-environmental-view',
-  templateUrl: './environmental-view.component.html',
-  styleUrls: ['./environmental-view.component.scss']
+    selector: 'app-environmental-view',
+    templateUrl: './environmental-view.component.html',
+    styleUrls: ['./environmental-view.component.scss'],
+    standalone: false
 })
 export class EnvironmentalViewComponent implements OnInit, OnDestroy {
   private entitiesSub!: Subscription;
