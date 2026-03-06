@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/CaptainSloth/smartLCARS/blob/master/src/assets/smartlcars-logo.svg?raw=true" alt="smartLCARS Icon" width="128" />
+  <img src="https://github.com/CaptainSloth/smartLCARS/blob/master/src/assets/smartlcars-logo.svg?raw=true" alt="smartLCARS Icon" width="256" />
 </p>
 
 <h1 align="center">smartLCARS</h1>
