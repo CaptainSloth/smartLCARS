@@ -1,65 +1,77 @@
-<app-lcars-elbow title="ENVIRONMENTAL CONTROL">
-  
-  <div class="lcars-grid-content">
+<app-lcars-elbow title="ENVIRONMENTAL DATA">
+  <div class="lcars-tactical-layout">
     
-    <div class="panel-section" *ngIf="weather.length > 0">
-      <h2 class="section-title">METEOROLOGICAL SCANNERS</h2>
-      
-      <div class="climate-grid">
-        <div class="climate-card" *ngFor="let w of weather">
-          <div class="climate-header bg-purple">
-            {{ w.attributes.friendly_name || 'EXTERNAL SENSORS' }}
-          </div>
-          
-          <div class="climate-body bg-bg border-purple">
-            <div class="temp-readout text-orange">
-              {{ w.attributes.temperature }}&deg;
-            </div>
-            <div class="temp-target text-tan">
-              STATE: {{ w.state }}<br>
-              HUMIDITY: {{ w.attributes.humidity }}%
-            </div>
-          </div>
+    <div class="sensor-grid">
+      <div class="control-panel" *ngIf="weather.length > 0">
+        <h2 class="section-title text-tan">EXTERNAL SENSORS</h2>
+        
+        <div style="display:flex; flex-direction: column; gap: 15px;">
+           <button class="lcars-btn bg-purple" style="min-height: 80px;" *ngFor="let w of weather; trackBy: trackByEntityId"
+                (contextmenu)="onContextMenu($event, w)"
+                (pointerdown)="onPointerDown($event, w)"
+                (pointerup)="onPointerUp()"
+                (pointerleave)="onPointerUp()"
+                (pointercancel)="onPointerUp()"
+                (dragstart)="$event.preventDefault()">
+             {{ w.attributes.friendly_name || w.entity_id }}
+             <span class="text-tan" style="font-size: 2rem;">{{ w.attributes.temperature }}&deg;</span>
+             <span class="state-indicator">[{{ w.state }}]</span>
+           </button>
         </div>
       </div>
     </div>
 
-    <div class="panel-section">
-      <h2 class="section-title">CLIMATE ZONES</h2>
-      
-      <div *ngIf="thermostats.length === 0" class="lcars-text-end">NO CLIMATE DEVICES DETECTED</div>
-
-      <div class="climate-grid" *ngIf="thermostats.length > 0">
+    <div class="tactical-controls">
+      <div class="control-panel">
+        <h2 class="section-title text-orange">INTERNAL CLIMATE</h2>
         
-        <div class="climate-card" *ngFor="let climate of thermostats">
-          <div class="climate-header bg-purple">
-            {{ climate.attributes.friendly_name || climate.entity_id }}
-          </div>
-          
-          <div class="climate-body bg-bg border-purple">
-            <div class="temp-readout text-orange">
-              {{ climate.attributes.current_temperature }}&deg;
-            </div>
-            <div class="temp-target text-tan">
-              TARGET: {{ climate.attributes.temperature }}&deg;
-            </div>
-          </div>
+        <div style="display:flex; flex-direction: column; gap: 15px;">
+          <div class="climate-card" *ngFor="let climate of climates; trackBy: trackByEntityId" style="display: flex; gap: 8px;">
+            
+            <button class="lcars-btn bg-purple" style="flex-grow: 1;"
+                    (contextmenu)="onContextMenu($event, climate)"
+                    (pointerdown)="onPointerDown($event, climate)"
+                    (pointerup)="onPointerUp()"
+                    (pointerleave)="onPointerUp()"
+                    (pointercancel)="onPointerUp()"
+                    (dragstart)="$event.preventDefault()">
+              {{ climate.attributes.friendly_name || climate.entity_id }}
+              <span class="text-tan" style="font-size: 2rem;">{{ climate.attributes.current_temperature }}&deg;</span>
+              <span class="state-indicator text-orange">TARGET: {{ climate.attributes.temperature }}&deg;</span>
+            </button>
 
-          <div class="climate-controls">
-            <button class="lcars-btn bg-red flex-grow" 
-                    (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, 1)">
-              INC
-            </button>
-            <button class="lcars-btn bg-blue flex-grow" 
-                    (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, -1)">
-              DEC
-            </button>
+            <button class="lcars-btn bg-orange" style="border-radius: 50px; width: 60px;" (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, 1)">+</button>
+            <button class="lcars-btn bg-purple" style="border-radius: 50px; width: 60px;" (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, -1)">-</button>
+            
           </div>
+          <div *ngIf="climates.length === 0" class="text-red">NO CLIMATE SENSORS DETECTED</div>
         </div>
-
       </div>
     </div>
 
   </div>
-
 </app-lcars-elbow>
+
+<div class="lcars-viewer-overlay" *ngIf="entityToPin">
+  <div class="lcars-viewer-frame" style="max-width: 600px;">
+    
+    <div class="viewer-header">
+      <div class="lcars-block bg-purple flex-grow lcars-text-end">SYSTEM ASSIGNMENT</div>
+    </div>
+
+    <div class="viewer-feed" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;">
+       <h2 class="text-orange" style="margin-bottom: 20px; font-size: 2rem;">
+         {{ entityToPin.attributes.friendly_name || entityToPin.entity_id }}
+       </h2>
+       <button class="lcars-btn" [ngClass]="entityIsPinned ? 'bg-red' : 'bg-gold'" (click)="togglePin()">
+         {{ entityIsPinned ? 'REMOVE FROM MAIN OPERATIONS' : 'BIND TO MAIN OPERATIONS' }}
+       </button>
+    </div>
+
+    <div class="viewer-footer">
+      <button class="lcars-btn bg-tan" (click)="closePinModal()">CANCEL INITIALIZATION</button>
+      <div class="lcars-block bg-purple flex-grow"></div>
+    </div>
+
+  </div>
+</div>

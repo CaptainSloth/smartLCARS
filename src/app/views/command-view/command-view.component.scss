@@ -24,13 +24,18 @@
   gap: $lcars-gap;
 }
 
+/* Base grid controls */
 .grid-item {
   display: flex;
   transition: transform 0.2s ease-in-out;
   
+  /* Tells the wrapper to curve exactly like the LCARS buttons inside it */
+  border-radius: 50px; 
+  
   &.span-2 {
     grid-column: span 2;
     grid-row: span 2;
+    border-radius: 20px; /* Slightly less curve for the big square camera feeds */
   }
   
   /* Forces internal buttons/cameras to completely fill the wrapper */
@@ -39,8 +44,8 @@
 
 /* --- THE REARRANGE PROTOCOL ANIMATIONS --- */
 .active-move {
-  outline: 4px solid $lcars-red;
-  outline-offset: -4px;
+  /* Swapped to a crisp outer box-shadow which natively respects the border-radius! */
+  box-shadow: 0 0 0 4px $lcars-red; 
   animation: move-pulse 1s infinite alternate;
   transform: scale(0.95);
   cursor: move;
@@ -48,8 +53,8 @@
 }
 
 @keyframes move-pulse {
-  from { filter: brightness(1); box-shadow: 0 0 10px $lcars-red; }
-  to { filter: brightness(1.3); box-shadow: 0 0 25px $lcars-red; }
+  from { filter: brightness(1); box-shadow: 0 0 0 4px $lcars-red, 0 0 10px $lcars-red; }
+  to { filter: brightness(1.3); box-shadow: 0 0 0 4px $lcars-red, 0 0 25px $lcars-red; }
 }
 
 /* --- SENSOR READOUT PILLS --- */
@@ -193,8 +198,7 @@
   font-weight: bold;
   text-transform: uppercase;
   cursor: pointer;
-  min-height: 80px;
-  
+    
   &:active { filter: brightness(1.5); }
   
   .state-indicator {

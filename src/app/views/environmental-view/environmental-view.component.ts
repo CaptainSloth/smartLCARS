@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { HomeAssistantService } from '../../services/home-assistant.service';
 import { AudioService } from '../../services/audio.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-environmental-view',
@@ -10,40 +10,97 @@ import { AudioService } from '../../services/audio.service';
 })
 export class EnvironmentalViewComponent implements OnInit, OnDestroy {
   private entitiesSub!: Subscription;
-  
-  // Arrays to hold our auto-discovered devices
-  public thermostats: any[] = [];
-  public tempSensors: any[] = [];
+
+  public climates: any[] = [];
   public weather: any[] = [];
+
+  // NEW: Modal Tracking Variables
+  public entityToPin: any = null;
+  public entityIsPinned: boolean = false;
+  private pressTimer: any;
+  public isLongPress: boolean = false;
 
   constructor(
     private haService: HomeAssistantService,
-    private audioService: AudioService
+    private audioService: AudioService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    // Subscribe to the live data stream
+    this.audioService.playAmbientHum();
+    
     this.entitiesSub = this.haService.entities$.subscribe(entities => {
       if (!entities) return;
-
-      // Auto-discover all climate control devices
-      this.thermostats = this.haService.getEntitiesByDomain('climate');
+      this.climates = this.haService.getEntitiesByDomain('climate');
       this.weather = this.haService.getEntitiesByDomain('weather');
-      
-      // Auto-discover sensors, but filter specifically for temperature sensors
-      this.tempSensors = this.haService.getEntitiesByDomain('sensor')
-        .filter(sensor => sensor.attributes.device_class === 'temperature');
+      this.cdr.detectChanges();
     });
   }
 
-  // Example method for interacting with dynamically generated buttons
+  // --- NEW: UNIFIED POINTER LOGIC ---
+
+  onContextMenu(event: MouseEvent, entity: any): void {
+    event.preventDefault(); 
+    this.openAssignmentModal(entity);
+  }
+
+  onPointerDown(event: PointerEvent, entity: any): void {
+    if (event.button === 2) return; 
+
+    this.isLongPress = false;
+    this.pressTimer = setTimeout(() => {
+      this.isLongPress = true;
+      this.openAssignmentModal(entity);
+    }, 600);
+  }
+
+  onPointerUp(): void {
+    if (this.pressTimer) {
+      clearTimeout(this.pressTimer);
+      this.pressTimer = null;
+    }
+  }
+
+  // --- NEW: MODAL CONTROLS ---
+
+  openAssignmentModal(entity: any): void {
+    this.audioService.playChirp();
+    this.entityToPin = entity;
+    this.entityIsPinned = this.haService.isPinned(entity.entity_id);
+    this.cdr.detectChanges(); 
+  }
+
+  closePinModal(): void {
+    this.audioService.playChirp();
+    this.entityToPin = null;
+    this.cdr.detectChanges(); 
+  }
+
+  togglePin(): void {
+    this.audioService.playChirp();
+    this.haService.togglePinEntity(this.entityToPin.entity_id);
+    this.closePinModal();
+  }
+
+  // --- STANDARD TAP ACTIONS ---
+
   adjustTemp(entityId: string, currentTemp: number, amount: number): void {
-    this.audioService.playAction(); // CHANGED FROM playChirp()
+    if (this.isLongPress) {
+      this.isLongPress = false;
+      return; 
+    }
+    this.audioService.playAction();
     const newTemp = currentTemp + amount;
     this.haService.executeCommand('climate', 'set_temperature', entityId, { temperature: newTemp });
   }
 
+  trackByEntityId(index: number, entity: any): string {
+    return entity.entity_id;
+  }
+
   ngOnDestroy(): void {
-    if (this.entitiesSub) this.entitiesSub.unsubscribe();
+    if (this.entitiesSub) {
+      this.entitiesSub.unsubscribe();
+    }
   }
 }
