@@ -2,9 +2,15 @@
 
 /* --- The Nested Scrolling Architecture --- */
 :host {
+  /* CRITICAL FIX: Absolute positioning breaks this view out of the parent's scroll container, 
+     locking it exactly to the boundaries of the visible screen! */
+  position: absolute;
+  top: 20px;    /* Matches the 20px padding of the lcars-content-screen */
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
   display: flex;
   flex-direction: column;
-  height: 100%; /* Locks the component to exactly the height of the viewing screen */
 }
 
 .sector-layout {
@@ -12,25 +18,26 @@
   grid-template-columns: 250px 1fr; /* 250px for the nav, the rest for the buttons */
   gap: 40px; 
   flex-grow: 1;
-  min-height: 0; /* CRITICAL: Prevents the grid from vertically stretching past the monitor */
+  min-height: 0; 
+  height: 100%;
 }
 
-/* --- Sticky Headers (Updated) --- */
+/* --- Sticky Headers (Now functional!) --- */
 .section-title {
   font-size: 1.8rem;
   margin: 0 0 20px 0;
   padding-bottom: 5px;
   border-bottom: 3px solid $lcars-orange;
   
-  /* Locks the headers exactly to the top of their new scrolling containers */
+  /* Locks the headers exactly to the ceiling of their new scrolling containers */
   position: sticky;
   top: 0; 
   background-color: $lcars-bg; /* Deep space black so the buttons slide cleanly underneath */
   z-index: 10; 
   
-  /* Quick visual hack to ensure the black background covers everything while scrolling */
-  margin-top: -5px;
-  padding-top: 5px; 
+  /* Visual hack to ensure the black background covers the buttons sliding underneath */
+  padding-top: 10px;
+  margin-top: -10px; 
 }
 
 .text-tan { color: $lcars-tan; }
@@ -56,6 +63,27 @@
 
 .area-menu { gap: 15px; }
 .area-content { gap: 15px; }
+
+/*
+ * ======================================================
+ * s m a r t L C A R S   O S
+ * SYSTEM MAINFRAME
+ * ======================================================
+ *
+ * \   |   /
+ * \  |  /
+ * _.-=====-._
+ * .'  \  |  /  '.
+ * /  __ - O - __  \
+ * |  /   / | \   \  |
+ * \     \ | /     /
+ * '.   / | \   .'
+ * `-=====-=-`
+ * /  |  \
+ * /   |   \
+ *
+ * ======================================================
+ */
 
 .entity-grid {
   display: grid;
