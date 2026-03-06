@@ -14,7 +14,7 @@ export class EnvironmentalViewComponent implements OnInit, OnDestroy {
   public climates: any[] = [];
   public weather: any[] = [];
 
-  // NEW: Modal Tracking Variables
+  // Modal Tracking Variables
   public entityToPin: any = null;
   public entityIsPinned: boolean = false;
   private pressTimer: any;
@@ -37,7 +37,7 @@ export class EnvironmentalViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  // --- NEW: UNIFIED POINTER LOGIC ---
+  // --- UNIFIED POINTER LOGIC ---
 
   onContextMenu(event: MouseEvent, entity: any): void {
     event.preventDefault(); 
@@ -61,7 +61,7 @@ export class EnvironmentalViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  // --- NEW: MODAL CONTROLS ---
+  // --- MODAL CONTROLS ---
 
   openAssignmentModal(entity: any): void {
     this.audioService.playChirp();
@@ -96,6 +96,20 @@ export class EnvironmentalViewComponent implements OnInit, OnDestroy {
 
   trackByEntityId(index: number, entity: any): string {
     return entity.entity_id;
+  }
+
+  // Converts Home Assistant weather states into icons
+  getWeatherIcon(state: string): string {
+    const s = (state || '').toLowerCase().replace(/\s/g, '');
+    if (s.includes('sunny') || s.includes('clear')) return '☀️';
+    if (s.includes('partlycloudy')) return '⛅';
+    if (s.includes('cloudy')) return '☁️';
+    if (s.includes('rain') || s.includes('drizzle')) return '🌧️';
+    if (s.includes('snow') || s.includes('flurries')) return '❄️';
+    if (s.includes('storm') || s.includes('lightning')) return '⛈️';
+    if (s.includes('wind')) return '💨';
+    if (s.includes('fog') || s.includes('mist')) return '🌫️';
+    return '🌡️';
   }
 
   ngOnDestroy(): void {

@@ -188,6 +188,20 @@ export class CommandViewComponent implements OnInit, OnDestroy {
     return entity.entity_id;
   }
 
+  // Converts Home Assistant weather states into icons
+  getWeatherIcon(state: string): string {
+    const s = (state || '').toLowerCase().replace(/\s/g, '');
+    if (s.includes('sunny') || s.includes('clear')) return '☀️';
+    if (s.includes('partlycloudy')) return '⛅';
+    if (s.includes('cloudy')) return '☁️';
+    if (s.includes('rain') || s.includes('drizzle')) return '🌧️';
+    if (s.includes('snow') || s.includes('flurries')) return '❄️';
+    if (s.includes('storm') || s.includes('lightning')) return '⛈️';
+    if (s.includes('wind')) return '💨';
+    if (s.includes('fog') || s.includes('mist')) return '🌫️';
+    return '🌡️';
+  }
+
   ngOnDestroy(): void {
     this.subs.unsubscribe();
   }

@@ -251,6 +251,31 @@
   }
 }
 
+/* --- COMPACT WEATHER PILLS --- */
+.weather-pill {
+  flex-direction: row !important; /* Overrides the standard column layout */
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 10px 20px;
+}
+
+.weather-icon-small {
+  font-size: 2.5rem;
+  filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.5));
+}
+
+.weather-data-small {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.temp-text {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: $lcars-tan;
+}
+
 /* Mobile responsive catch for smaller screens */
 @media (max-width: 800px) {
   .video-feed-container {

@@ -6,17 +6,43 @@
         <h2 class="section-title text-tan">EXTERNAL SENSORS</h2>
         
         <div style="display:flex; flex-direction: column; gap: 15px;">
-           <button class="lcars-btn bg-purple" style="min-height: 80px;" *ngFor="let w of weather; trackBy: trackByEntityId"
+           <div class="weather-panel" *ngFor="let w of weather; trackBy: trackByEntityId"
                 (contextmenu)="onContextMenu($event, w)"
                 (pointerdown)="onPointerDown($event, w)"
                 (pointerup)="onPointerUp()"
                 (pointerleave)="onPointerUp()"
                 (pointercancel)="onPointerUp()"
                 (dragstart)="$event.preventDefault()">
-             {{ w.attributes.friendly_name || w.entity_id }}
-             <span class="text-tan" style="font-size: 2rem;">{{ w.attributes.temperature }}&deg;</span>
-             <span class="state-indicator">[{{ w.state }}]</span>
-           </button>
+             
+             <div class="weather-header bg-tan">
+                <span class="weather-title">{{ w.attributes.friendly_name || w.entity_id }}</span>
+                <div style="flex-grow: 1;"></div>
+                <span class="weather-state">[{{ w.state }}]</span>
+             </div>
+
+             <div class="weather-body bg-purple">
+                <div class="weather-main">
+                   <span class="weather-icon-large">{{ getWeatherIcon(w.state) }}</span>
+                   <span class="weather-temp-large text-tan">{{ w.attributes.temperature }}&deg;</span>
+                </div>
+
+                <div class="weather-details bg-bg text-tan">
+                   <div class="detail-item">
+                     <span class="detail-label">HUMIDITY</span>
+                     <span class="detail-val">{{ w.attributes.humidity !== undefined ? w.attributes.humidity + '%' : '--' }}</span>
+                   </div>
+                   <div class="detail-item">
+                     <span class="detail-label">WIND</span>
+                     <span class="detail-val">{{ w.attributes.wind_speed !== undefined ? w.attributes.wind_speed : '--' }} <span style="font-size:0.8rem">mph</span></span>
+                   </div>
+                   <div class="detail-item">
+                     <span class="detail-label">PRESSURE</span>
+                     <span class="detail-val">{{ w.attributes.pressure !== undefined ? w.attributes.pressure : '--' }} <span style="font-size:0.8rem">inHg</span></span>
+                   </div>
+                </div>
+             </div>
+
+           </div>
         </div>
       </div>
     </div>

@@ -53,7 +53,7 @@
               <span class="state-indicator">TARGET: {{ entity.attributes.temperature }}&deg; [{{ entity.state }}]</span>
             </button>
 
-            <button class="lcars-btn bg-purple readout-btn"
+            <button class="lcars-btn bg-purple weather-pill"
                     *ngIf="entity.entity_id.startsWith('weather.')"
                     (contextmenu)="onContextMenu($event, entity)"
                     (pointerdown)="onPointerDown($event, entity)"
@@ -61,9 +61,11 @@
                     (pointerleave)="onPointerUp()"
                     (pointercancel)="onPointerUp()"
                     (click)="executeAction(entity)">
-              <span class="top-label">{{ entity.attributes.friendly_name || entity.entity_id }}</span>
-              <span class="big-data">{{ entity.attributes.temperature }}&deg;</span>
-              <span class="state-indicator">[{{ entity.state }}]</span>
+              <span class="weather-icon-small">{{ getWeatherIcon(entity.state) }}</span>
+              <div class="weather-data-small">
+                 <span class="temp-text">{{ entity.attributes.temperature }}&deg;</span>
+                 <span class="state-indicator">[{{ entity.state }}]</span>
+              </div>
             </button>
 
             <button *ngIf="!entity.entity_id.startsWith('camera.') && !entity.entity_id.startsWith('climate.') && !entity.entity_id.startsWith('weather.')"
