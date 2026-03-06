@@ -8,9 +8,10 @@
   <path d="M 50,160 L 110,160 L 110,340 L 50,340 Z" fill="#9966FF"/>
   <path d="M 50,350 L 110,350 L 110,365 L 50,365 Z" fill="#9966FF"/>
 
-  <path d="M 265,150 L 150,250 L 180,250 L 180,350 L 360,350 L 360,250 L 390,250 Z" fill="#FFCC00"/>
+  <path d="M 270,150 L 150,250 L 180,250 L 180,350 L 360,350 L 360,250 L 390,250 Z" 
+        fill="#FFCC00" stroke="#FFCC00" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
   
-  <path d="M 245,280 L 295,280 L 295,350 L 245,350 Z" fill="#000000"/>
+  <path d="M 245,356 L 245,288 Q 245,280 253,280 L 287,280 Q 295,280 295,288 L 295,356 Z" fill="#000000"/>
 
   <text x="250" y="440" font-family="'Arial Black', Impact, sans-serif" font-size="52" font-weight="bold" fill="#FF9900" text-anchor="middle" letter-spacing="3">
     <tspan fill="#FFCC99">smart</tspan>LCARS
