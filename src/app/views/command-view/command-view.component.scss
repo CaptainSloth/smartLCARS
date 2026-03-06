@@ -65,6 +65,15 @@
   padding: 15px;
 }
 
+/* --- ROUNDED CAMERA FEED CORNERS --- */
+.video-feed-container {
+  /* Matches the right side to the LCARS curves */
+  border-radius: 20px;
+
+  /* CRITICAL: Forces the raw square video stream to be clipped by your new rounded corners! */
+  overflow: hidden; 
+}
+
 .top-label {
   font-size: 1.1rem;
   opacity: 0.8;
