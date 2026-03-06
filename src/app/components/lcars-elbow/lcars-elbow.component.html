@@ -3,7 +3,12 @@
     <span class="lcars-title">{{ title }}</span>
   </div>
   <div class="lcars-block bg-tan"></div>
-  <div class="lcars-block bg-orange"></div>
+  
+  <div class="lcars-block bg-orange close-btn-container" (click)="closeApp()">
+    <div class="close-btn" *ngIf="isDesktop">
+      <div class="close-icon">&#10006;</div>
+    </div>
+  </div>
 </div>
 
 <div class="lcars-grid-container">
@@ -12,8 +17,28 @@
     <app-main-menu style="display: contents;"></app-main-menu>
   </div>
 
-  <div class="lcars-content-screen">
-    <ng-content></ng-content>
+  <div class="lcars-content-wrapper">
+    <div class="lcars-corner-fill-top bg-purple"></div>
+    <div class="lcars-corner-fill-bottom bg-purple"></div>
+
+    <div class="lcars-content-screen bg-bg">
+      <ng-content></ng-content>
+    </div>
   </div>
 
+</div>
+
+<div class="lcars-bottom-bar">
+  <div class="lcars-elbow-curve-bottom bg-purple"></div>
+  
+  <div class="lcars-block status-pill" 
+       [ngClass]="connectionStatus === 'connected' ? 'bg-tan' : 'bg-red'"
+       (click)="retryConnection()">
+     <div class="status-dot" [ngClass]="connectionStatus === 'connected' ? 'bg-green' : 'bg-bg'"></div>
+     <span>{{ connectionStatus === 'connected' ? 'DATALINK SECURE' : 'DATALINK SEVERED - RETRY?' }}</span>
+  </div>
+
+  <div class="lcars-block clock-block bg-orange flex-grow">
+     <span>{{ currentDate }} // {{ currentTime }}</span>
+  </div>
 </div>

@@ -1,18 +1,6 @@
 <router-outlet *ngIf="connectionStatus === 'connected'"></router-outlet>
-
 <app-login-view *ngIf="connectionStatus === 'disconnected'"></app-login-view>
 
 <div class="lcars-connecting-screen" *ngIf="connectionStatus === 'connecting'">
    <h1 class="text-orange lcars-blink">ESTABLISHING SECURE DATALINK...</h1>
-</div>
-
-<div class="connection-indicator">
-   <div class="indicator-dot" [ngClass]="connectionStatus === 'connected' ? 'bg-green' : (connectionStatus === 'connecting' ? 'bg-gold lcars-blink' : 'bg-red')"></div>
-   <span class="indicator-text" [ngClass]="connectionStatus === 'connected' ? 'text-green' : 'text-red'">
-     {{ connectionStatus }}
-   </span>
-   
-   <button class="retry-btn" *ngIf="connectionStatus === 'disconnected'" (click)="attemptConnection()">
-     &#x21bb; 
-   </button>
 </div>

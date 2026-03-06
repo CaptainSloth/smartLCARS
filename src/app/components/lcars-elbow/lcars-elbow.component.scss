@@ -1,29 +1,26 @@
 @import '../../../styles.scss';
 
-// Utility color classes
 .bg-purple { background-color: $lcars-purple; color: $lcars-bg; }
 .bg-orange { background-color: $lcars-orange; color: $lcars-bg; }
 .bg-tan { background-color: $lcars-tan; color: $lcars-bg; }
+.bg-bg { background-color: $lcars-bg; }
 
-/* NEW: Ensures the 60px top bar doesn't cause a scrollbar */
 :host {
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
+  background-color: $lcars-bg;
 }
 
-/* --- Top Bar & Elbow (Updated based on your mock) --- */
+/* --- Top Bar & Closing Protocol --- */
 .lcars-top-bar {
   display: flex;
-  gap: $lcars-gap;
+  gap: 8px;
   height: 60px;
   -webkit-app-region: drag;
-  -webkit-user-select: none;
   user-select: none;
-  
-  /* Matches your left padding hack, plus adds top/right so it aligns perfectly */
-  padding: $lcars-gap $lcars-gap 0 $lcars-gap; 
+  padding: 8px 8px 0 8px;
 }
 
 .lcars-elbow-curve {
@@ -50,45 +47,143 @@
   letter-spacing: 2px;
 }
 
-/* --- Content Grid (Updated for the moved top bar) --- */
+.close-btn-container {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-app-region: no-drag; // Crucial so Windows still registers the click!
+}
+
+.close-btn {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease 1s; // Magic: The 1 second hover delay
+}
+
+.close-btn-container:hover .close-btn {
+  opacity: 1;
+}
+
+.close-icon {
+  font-size: 1.2rem;
+  font-weight: bold;
+  border: 3px solid $lcars-red;
+  color: $lcars-red;
+  background-color: $lcars-bg;
+  border-radius: 50%;
+  width: 35px; height: 35px;
+  display: flex; align-items: center; justify-content: center;
+  padding-bottom: 2px; // Visual alignment fix for the X
+}
+
+
+/* --- Structural Grid & Perfect Flush Welding --- */
 .lcars-grid-container {
   display: grid;
   grid-template-columns: 150px 1fr;
-  grid-template-rows: 1fr; /* Only 1 row needed now */
-  gap: $lcars-gap;
-  flex-grow: 1; /* Fills remaining height under the top bar */
-  padding: $lcars-gap;
+  grid-template-rows: 1fr;
+  flex-grow: 1;
+  padding: 0 8px 0 8px; // The 0 top and bottom padding makes it weld to the bars
   overflow: hidden;
 }
 
-/* --- Left Pillar --- */
 .lcars-pillar {
   grid-column: 1 / 2;
   grid-row: 1 / 2;
   display: flex;
   flex-direction: column;
-  gap: $lcars-gap;
+  gap: 8px;
+}
+
+/* Force the SYS and Bottom block to lose their radii so they weld perfectly */
+::ng-deep .lcars-pillar > .lcars-block:first-child {
+  border-top-left-radius: 0 !important;
+}
+::ng-deep .lcars-pillar > .flex-grow {
+  border-bottom-left-radius: 0 !important;
+}
+
+/* --- The Inner Concave LCARS Curve Magic --- */
+.lcars-content-wrapper {
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.lcars-corner-fill-top {
+  position: absolute;
+  top: 0;
+  left: -8px; // Reach across the exact size of the 8px grid gap
+  width: 40px; height: 40px;
+  background-color: $lcars-purple;
+  z-index: 1;
+}
+
+.lcars-corner-fill-bottom {
+  position: absolute;
+  bottom: 0;
+  left: -8px; // Reach across the exact size of the 8px grid gap
+  width: 40px; height: 40px;
+  background-color: $lcars-purple;
+  z-index: 1;
+}
+
+.lcars-content-screen {
+  position: relative;
+  z-index: 2; // Sit over the purple squares
+  background-color: $lcars-bg; 
+  border-top-left-radius: 40px; // Shaves off the corner to reveal the perfect curve
+  border-bottom-left-radius: 40px; // Shaves off the corner to reveal the perfect curve
+  flex-grow: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+
+/* --- Bottom Footer Bar --- */
+.lcars-bottom-bar {
+  display: flex;
+  gap: 8px;
+  height: 50px; // Slimmer profile than the top bar
+  padding: 0 8px 8px 8px;
+}
+
+.lcars-elbow-curve-bottom {
+  flex-grow: 1;
+  border-bottom-left-radius: 50px;
 }
 
 .lcars-block {
-  min-height: 40px;
   padding: 5px 15px;
   display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  font-size: 1.5rem;
   font-weight: bold;
 }
 
-.flex-grow {
-  flex-grow: 1;
-  border-bottom-left-radius: 50px; 
+.lcars-bottom-bar .lcars-block {
+  align-items: center; 
+  font-size: 1.2rem;
 }
 
-/* --- Content Screen --- */
-.lcars-content-screen {
-  grid-column: 2 / 3;
-  grid-row: 1 / 2;
-  padding: 20px;
-  overflow-y: auto; 
+.lcars-bottom-bar .lcars-block:last-child {
+  border-bottom-right-radius: 50px;
+  border-top-right-radius: 50px;
 }
+
+.status-pill {
+  min-width: 250px;
+  gap: 12px;
+  cursor: pointer;
+  justify-content: flex-start;
+  -webkit-app-region: no-drag;
+}
+
+.status-dot { width: 15px; height: 15px; border-radius: 50%; }
+.bg-green { background-color: #28a745; }
+.text-red { color: $lcars-red; }
+
+.clock-block { justify-content: flex-end; }
+.flex-grow { flex-grow: 1; }
