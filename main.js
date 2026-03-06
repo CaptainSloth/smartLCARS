@@ -56,6 +56,10 @@ ipcMain.handle('get-system-stats', () => {
   return { memPercentage, cpuLoad, uptime };
 });
 
+ipcMain.on('close-app', () => {
+  app.quit();
+});
+
 app.whenReady().then(() => {
   createWindow();
 

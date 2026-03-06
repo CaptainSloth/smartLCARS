@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getConfig: () => ipcRenderer.invoke('get-env-config'),
   
   // New System Telemetry channel
-  getSystemStats: () => ipcRenderer.invoke('get-system-stats')
+  getSystemStats: () => ipcRenderer.invoke('get-system-stats'),
+  closeApp: () => ipcRenderer.send('close-app')
 });
