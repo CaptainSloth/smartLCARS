@@ -3,6 +3,12 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const os = require('os'); 
 
+// --- CAMERA FEED COLOR FIXES ---
+// Forces strict color formatting to prevent the purple/green YUV decoding bug
+app.commandLine.appendSwitch('force-color-profile', 'srgb');
+// Disables hardware acceleration which causes color-swapping on IP Camera feeds
+app.disableHardwareAcceleration();
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1200,

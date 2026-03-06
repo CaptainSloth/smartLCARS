@@ -73,3 +73,24 @@ body, html {
   border: 4px solid $lcars-purple;
   border-radius: 20px;
 }
+
+/* --- CRITICAL: CAMERA SIZING PROTOCOLS --- */
+.video-feed-container {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* Prevents the video corners from bleeding out */
+  
+  /* Forces a strict widescreen rectangle so the grid cell can't expand infinitely */
+  aspect-ratio: 16 / 9; 
+  max-height: 350px; /* Hard limit for massive displays */
+  width: 100%;
+}
+
+.live-feed {
+  width: 100%;
+  height: 100%;
+  min-height: 0; /* Prevents Flexbox from forcing the container to expand */
+  
+  /* NEW: The Magic Command. Crops the video feed natively to perfectly fit the UI block */
+  object-fit: cover; 
+}
