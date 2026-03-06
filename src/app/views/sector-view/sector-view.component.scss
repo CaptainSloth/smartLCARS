@@ -1,16 +1,43 @@
 @import '../../../styles.scss';
 
-.sector-layout {
-  display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 30px;
+/* --- The Nested Scrolling Architecture --- */
+:host {
+  /* CRITICAL FIX: Absolute positioning breaks this view out of the parent's scroll container, 
+     locking it exactly to the boundaries of the visible screen! */
+  position: absolute;
+  top: 20px;    /* Matches the 20px padding of the lcars-content-screen */
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
 }
 
+.sector-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr; /* 250px for the nav, the rest for the buttons */
+  gap: 40px; 
+  flex-grow: 1;
+  min-height: 0; 
+  height: 100%;
+}
+
+/* --- Sticky Headers (Now functional!) --- */
 .section-title {
-  font-size: 1.5rem;
-  margin: 0 0 10px 0;
+  font-size: 1.8rem;
+  margin: 0 0 20px 0;
   padding-bottom: 5px;
-  border-bottom: 3px solid currentColor;
+  border-bottom: 3px solid $lcars-orange;
+  
+  /* Locks the headers exactly to the ceiling of their new scrolling containers */
+  position: sticky;
+  top: 0; 
+  background-color: $lcars-bg; /* Deep space black so the buttons slide cleanly underneath */
+  z-index: 10; 
+  
+  /* Visual hack to ensure the black background covers the buttons sliding underneath */
+  padding-top: 10px;
+  margin-top: -10px; 
 }
 
 .text-tan { color: $lcars-tan; }
@@ -20,8 +47,43 @@
 .area-menu, .area-content {
   display: flex;
   flex-direction: column;
-  gap: $lcars-gap;
+  height: 100%;
+  
+  /* Turns on independent scrolling for both columns! */
+  overflow-y: auto; 
+  padding-bottom: 40px; /* Gives you a nice margin at the absolute bottom of the scroll */
+  
+  /* Hides the ugly native scrollbars while preserving mouse/touch scrolling */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
+
+.area-menu { gap: 15px; }
+.area-content { gap: 15px; }
+
+/*
+ * ======================================================
+ * s m a r t L C A R S   O S
+ * SYSTEM MAINFRAME
+ * ======================================================
+ *
+ * \   |   /
+ * \  |  /
+ * _.-=====-._
+ * .'  \  |  /  '.
+ * /  __ - O - __  \
+ * |  /   / | \   \  |
+ * \     \ | /     /
+ * '.   / | \   .'
+ * `-=====-=-`
+ * /  |  \
+ * /   |   \
+ *
+ * ======================================================
+ */
 
 .entity-grid {
   display: grid;

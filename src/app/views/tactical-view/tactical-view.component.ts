@@ -142,4 +142,9 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
       this.entitiesSub.unsubscribe();
     }
   }
+
+  // Tells Angular not to destroy the DOM elements when HA sends data updates!
+  trackByEntityId(index: number, entity: any): string {
+    return entity.entity_id;
+  }
 }

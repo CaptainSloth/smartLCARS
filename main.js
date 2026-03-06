@@ -24,7 +24,7 @@ function createWindow() {
     win.webContents.openDevTools();
   } else {
     // In production, load the compiled Angular index.html
-    win.loadFile(path.join(__dirname, 'dist/temp-angular-app/index.html')); 
+    win.loadFile(path.join(__dirname, 'dist/smartLCARS/index.html')); 
   }
 
   // IPC Listeners for custom LCARS window controls

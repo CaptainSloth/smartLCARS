@@ -57,9 +57,17 @@
 .close-btn {
   position: absolute;
   top: 0; right: 0; bottom: 0; left: 0;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; 
+  align-items: center; 
+  
+  /* Pushes the X to the far right instead of the dead center */
+  justify-content: flex-end; 
+  
+  /* Gives it just enough breathing room so it doesn't clip into the rounded endcap */
+  padding-right: 20px; 
+  
   opacity: 0;
-  transition: opacity 0.3s ease 1s; // Magic: The 1 second hover delay
+  transition: opacity 0.3s ease 1s; 
 }
 
 .close-btn-container:hover .close-btn {
@@ -160,6 +168,20 @@
   height: 50px; 
   padding: 0 8px 8px 8px;
 }
+
+/*
+ * ======================================================
+ * s m a r t L C A R S   O S
+ * SYSTEM MAINFRAME
+ * ======================================================
+ *
+ * ___________________          _-_
+ * \==(==========(____)========(__)
+ * \   \   [
+ * \___\__]
+ *
+ * ======================================================
+ */
 
 .lcars-elbow-curve-bottom {
   flex-grow: 1;
