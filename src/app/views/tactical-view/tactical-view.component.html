@@ -2,7 +2,7 @@
   <div class="lcars-tactical-layout">
     
     <div class="sensor-grid">
-      <div *ngFor="let cam of cameras" 
+      <div *ngFor="let cam of cameras; trackBy: trackByEntityId" 
            class="video-feed-container bg-tan clickable-feed"
            (contextmenu)="onContextMenu($event, cam)"
            (pointerdown)="onPointerDown($event, cam)"
@@ -27,7 +27,7 @@
         <h2 class="section-title text-orange">INTERNAL BULKHEADS</h2>
         
         <div class="lock-grid">
-          <div class="lock-card" *ngFor="let lock of locks">
+          <div class="lock-card" *ngFor="let lock of locks; trackBy: trackByEntityId">
             <span class="lock-name text-tan">{{ lock.attributes.friendly_name || lock.entity_id }}</span>
             <button class="lcars-btn"
                     [ngClass]="lock.state === 'locked' ? 'bg-gold' : 'bg-red'"

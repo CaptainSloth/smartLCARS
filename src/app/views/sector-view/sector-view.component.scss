@@ -7,10 +7,17 @@
 }
 
 .section-title {
-  font-size: 1.5rem;
-  margin: 0 0 10px 0;
+  font-size: 1.8rem;
+  margin: 0 0 20px 0;
   padding-bottom: 5px;
-  border-bottom: 3px solid currentColor;
+  border-bottom: 3px solid $lcars-orange;
+  
+  /* The Sticky Header Protocol */
+  position: sticky;
+  top: -20px; /* Counteracts the padding of the lcars-content-screen */
+  background-color: $lcars-bg; /* Deep space black to hide the text scrolling underneath */
+  z-index: 10; /* Ensures the header floats above the scrolling buttons */
+  padding-top: 20px; /* Restores the visual spacing at the top */
 }
 
 .text-tan { color: $lcars-tan; }
