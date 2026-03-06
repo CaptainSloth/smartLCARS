@@ -112,6 +112,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  
+  /* CRITICAL FIX: Tells the Flexbox not to stretch beyond its parent's height, restoring scrolling */
+  min-height: 0; 
 }
 
 .lcars-corner-fill-top {
@@ -140,7 +143,14 @@
   border-bottom-left-radius: 40px; // Shaves off the corner to reveal the perfect curve
   flex-grow: 1;
   padding: 20px;
+  /* Restores vertical scrolling */
   overflow-y: auto;
+  /* Hides the scrollbar visually while keeping the ability to scroll */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
 }
 
 
@@ -187,3 +197,13 @@
 
 .clock-block { justify-content: flex-end; }
 .flex-grow { flex-grow: 1; }
+
+/* Forces numbers to be equal width so the interface stops jittering when the time changes */
+.clock-block span {
+  font-variant-numeric: tabular-nums; 
+}
+
+/* The solid block to the right of the clock */
+.endcap-block {
+  width: 150px; 
+}
