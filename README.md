@@ -77,7 +77,7 @@ npm run build:desktop
 ```
 
 ### Web (Standard Deployment)
-Generates static files in `dist/temp-angular-app/` ready for hosting on Nginx, Apache, or Home Assistant's local web folder.
+Generates static files in `dist/smartLCARS/` ready for hosting on Nginx, Apache, or Home Assistant's local web folder.
 ```bash
 npm run build:web
 ```
