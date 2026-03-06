@@ -16,7 +16,7 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
   
   public activeViewerCam: any = null; 
 
-  // NEW: Pinning & Modal Tracking Variables
+  // Pinning & Modal Tracking Variables
   public entityToPin: any = null;
   public entityIsPinned: boolean = false;
   private pressTimer: any;
@@ -60,7 +60,7 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  // --- NEW: UNIFIED POINTER LOGIC ---
+  // --- UNIFIED POINTER LOGIC ---
 
   onContextMenu(event: MouseEvent, entity: any): void {
     event.preventDefault(); 
@@ -84,7 +84,7 @@ export class TacticalViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  // --- NEW: MODAL CONTROLS ---
+  // --- MODAL CONTROLS ---
 
   openAssignmentModal(entity: any): void {
     this.audioService.playChirp();
