@@ -8,6 +8,7 @@ import {
   HassEntities
 } from 'home-assistant-js-websocket';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { AudioService } from './audio.service';
 
 @Injectable({
   providedIn: 'root'
@@ -25,18 +26,18 @@ export class HomeAssistantService implements OnDestroy {
   public deviceRegistry$ = new BehaviorSubject<any[]>([]);
   public entityRegistry$ = new BehaviorSubject<any[]>([]);
 
-  // NEW: Persistent Storage for the Command Grid
+  // Persistent Storage for the Command Grid
   public pinnedEntities$ = new BehaviorSubject<string[]>(this.loadPinnedEntities());
   
-  // NEW: Real-time connection tracker
+  // Real-time connection tracker
   public connectionStatus$ = new BehaviorSubject<'connected' | 'disconnected' | 'connecting'>('disconnected');
 
-  constructor() {}
+  constructor(private audioService: AudioService) {}
 
-  // NEW: Read saved layout from local storage
+  // Read saved layout from local storage
     private loadPinnedEntities(): string[] {
       try {
-        // NEW: SSR Guard
+        // SSR Guard
         if (typeof localStorage === 'undefined') return [];
   
         const stored = localStorage.getItem('lcars_command_grid');
@@ -47,7 +48,7 @@ export class HomeAssistantService implements OnDestroy {
       }
     }
 
-  // NEW: Toggle pinning and save to local storage
+  // Toggle pinning and save to local storage
   public togglePinEntity(entityId: string): void {
     let current = this.pinnedEntities$.getValue();
     if (current.includes(entityId)) {
@@ -59,7 +60,21 @@ export class HomeAssistantService implements OnDestroy {
     this.pinnedEntities$.next(current);
   }
 
-  // NEW: Helper check
+  // Saves an entirely new reordered array from the Command Grid's Edit Mode
+  updatePinnedEntities(newEntities: string[]): void {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('lcars_command_grid', JSON.stringify(newEntities));
+      }
+      this.pinnedEntities$.next(newEntities);
+      this.audioService.playAction();
+    } catch (e) {
+      console.error('LCARS: Memory core write failure', e);
+      this.audioService.playError();
+    }
+  }
+
+  // Helper check
   public isPinned(entityId: string): boolean {
     return this.pinnedEntities$.getValue().includes(entityId);
   }
@@ -87,7 +102,7 @@ export class HomeAssistantService implements OnDestroy {
         const areas = await this.connection.sendMessagePromise({ type: 'config/area_registry/list' });
         this.areas$.next(areas as any[]);
 
-        // NEW: Fetch physical devices to map them to areas
+        // Fetch physical devices to map them to areas
         const devices = await this.connection.sendMessagePromise({ type: 'config/device_registry/list' });
         this.deviceRegistry$.next(devices as any[]);
 
