@@ -4,6 +4,12 @@
     <div class="sensor-grid">
       <div *ngFor="let cam of cameras" 
            class="video-feed-container bg-tan clickable-feed"
+           (contextmenu)="onContextMenu($event, cam)"
+           (pointerdown)="onPointerDown($event, cam)"
+           (pointerup)="onPointerUp()"
+           (pointerleave)="onPointerUp()"
+           (pointercancel)="onPointerUp()"
+           (dragstart)="$event.preventDefault()"
            (click)="openViewer(cam)">
         <span class="feed-label">CAM // {{ cam.attributes.friendly_name || cam.entity_id }}</span>
         <img *ngIf="cam.custom_picture_url" 
@@ -17,39 +23,66 @@
     </div>
 
     <div class="tactical-controls">
-      <h2 class="section-title">PERIMETER ACCESS</h2>
-      
-      <button 
-        *ngFor="let lock of locks"
-        class="lcars-btn" 
-        [ngClass]="lock.state === 'unlocked' ? 'bg-red' : 'bg-orange'"
-        (click)="toggleLock(lock.entity_id, lock.state)">
-        {{ lock.attributes.friendly_name || lock.entity_id }}
-        <span class="state-indicator">[{{ lock.state }}]</span>
-      </button>
-
-      <button *ngIf="locks.length === 0" class="lcars-btn bg-purple">NO LOCKS DETECTED</button>
-
-      <div class="lcars-filler-block bg-tan"></div>
-      <div class="lcars-filler-block bg-orange flex-grow"></div>
+      <div class="control-panel">
+        <h2 class="section-title text-orange">INTERNAL BULKHEADS</h2>
+        
+        <div class="lock-grid">
+          <div class="lock-card" *ngFor="let lock of locks">
+            <span class="lock-name text-tan">{{ lock.attributes.friendly_name || lock.entity_id }}</span>
+            <button class="lcars-btn"
+                    [ngClass]="lock.state === 'locked' ? 'bg-gold' : 'bg-red'"
+                    (contextmenu)="onContextMenu($event, lock)"
+                    (pointerdown)="onPointerDown($event, lock)"
+                    (pointerup)="onPointerUp()"
+                    (pointerleave)="onPointerUp()"
+                    (pointercancel)="onPointerUp()"
+                    (dragstart)="$event.preventDefault()"
+                    (click)="toggleLock(lock.entity_id, lock.state)">
+              {{ lock.state === 'locked' ? 'SECURED' : 'UNSECURED' }}
+            </button>
+          </div>
+          <div *ngIf="locks.length === 0" class="text-red">NO LOCKS DETECTED</div>
+        </div>
+      </div>
     </div>
+
   </div>
 </app-lcars-elbow>
 
 <div class="lcars-viewer-overlay" *ngIf="activeViewerCam">
   <div class="lcars-viewer-frame">
-    
     <div class="viewer-header">
       <div class="lcars-block bg-purple flex-grow lcars-text-end">
         MAIN VIEWER // {{ activeViewerCam.attributes.friendly_name || activeViewerCam.entity_id }}
       </div>
     </div>
-
     <img [src]="activeViewerCam.live_stream_url" class="viewer-feed">
-
     <div class="viewer-footer">
       <button class="lcars-btn bg-red" (click)="closeViewer()">CLOSE LINK</button>
       <div class="lcars-block bg-tan flex-grow"></div>
+    </div>
+  </div>
+</div>
+
+<div class="lcars-viewer-overlay" *ngIf="entityToPin">
+  <div class="lcars-viewer-frame" style="max-width: 600px;">
+    
+    <div class="viewer-header">
+      <div class="lcars-block bg-purple flex-grow lcars-text-end">SYSTEM ASSIGNMENT</div>
+    </div>
+
+    <div class="viewer-feed" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;">
+       <h2 class="text-orange" style="margin-bottom: 20px; font-size: 2rem;">
+         {{ entityToPin.attributes.friendly_name || entityToPin.entity_id }}
+       </h2>
+       <button class="lcars-btn" [ngClass]="entityIsPinned ? 'bg-red' : 'bg-gold'" (click)="togglePin()">
+         {{ entityIsPinned ? 'REMOVE FROM MAIN OPERATIONS' : 'BIND TO MAIN OPERATIONS' }}
+       </button>
+    </div>
+
+    <div class="viewer-footer">
+      <button class="lcars-btn bg-tan" (click)="closePinModal()">CANCEL INITIALIZATION</button>
+      <div class="lcars-block bg-purple flex-grow"></div>
     </div>
 
   </div>
