@@ -29,3 +29,7 @@ yarn-error.log
 *.swp
 .DS_Store
 Thumbs.db
+
+# Gemini CLI metadata
+.gemini/
+
