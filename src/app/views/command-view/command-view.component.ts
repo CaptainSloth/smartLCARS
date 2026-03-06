@@ -11,25 +11,27 @@ import { Subscription } from 'rxjs';
 export class CommandViewComponent implements OnInit, OnDestroy {
   private subs: Subscription = new Subscription();
   public pinnedItems: any[] = []; 
-
-  // NEW: Modal Variables
-  public entityToPin: any = null;
   
-  // NEW: Pointer Timing Variables
+  // --- REARRANGE PROTOCOL VARIABLES ---
+  public isEditMode: boolean = false;
+  public pendingItems: any[] = []; 
+  public selectedEntityId: string | null = null;
+  public draggedIndex: number = -1;
+
   private pressTimer: any;
   public isLongPress: boolean = false;
 
   constructor(
     private haService: HomeAssistantService,
     private audioService: AudioService,
-    private cdr: ChangeDetectorRef // CRITICAL: Forces Angular to draw the modal
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.subs.add(this.haService.entities$.subscribe(entities => {
       if (entities) {
         this.updatePinnedDisplay(entities);
-        this.cdr.detectChanges(); // Ensure the grid paints cleanly
+        this.cdr.detectChanges(); 
       }
     }));
 
@@ -37,14 +39,16 @@ export class CommandViewComponent implements OnInit, OnDestroy {
       const entities = this.haService.entities$.getValue();
       if (entities) {
         this.updatePinnedDisplay(entities);
-        this.cdr.detectChanges(); // Ensure the grid paints cleanly
+        this.cdr.detectChanges(); 
       }
     }));
   }
 
   updatePinnedDisplay(entities: any): void {
+    // Only update live stats if we aren't actively reordering the array!
+    if (this.isEditMode) return; 
+
     const pinnedIds = this.haService.pinnedEntities$.getValue();
-    
     this.pinnedItems = pinnedIds.map(id => {
       const ent = entities[id];
       if (!ent) return null;
@@ -60,20 +64,91 @@ export class CommandViewComponent implements OnInit, OnDestroy {
     }).filter(e => e !== null);
   }
 
-  // --- NEW: THE UNIFIED POINTER LOGIC ---
+  // --- DRAG & DROP LOGIC ---
+
+  onDragStart(event: DragEvent, index: number): void {
+    if (!this.isEditMode) {
+      event.preventDefault();
+      return;
+    }
+    this.draggedIndex = index;
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', index.toString());
+    }
+  }
+
+  onDragOver(event: DragEvent, index: number): void {
+    if (!this.isEditMode) return;
+    event.preventDefault(); // CRITICAL: Allows HTML5 Drop
+
+    if (this.draggedIndex === -1 || this.draggedIndex === index) return;
+
+    // Hot-swaps the array instantly for live feedback!
+    const draggedItem = this.pendingItems[this.draggedIndex];
+    this.pendingItems.splice(this.draggedIndex, 1);
+    this.pendingItems.splice(index, 0, draggedItem);
+    
+    this.draggedIndex = index;
+  }
+
+  onDrop(event: DragEvent): void {
+    if (!this.isEditMode) return;
+    event.preventDefault();
+    this.draggedIndex = -1;
+  }
+
+  // --- EDIT MODE CONTROLS ---
+
+  enterEditMode(entity: any): void {
+    this.audioService.playChirp();
+    this.isEditMode = true;
+    this.pendingItems = [...this.pinnedItems];
+    this.selectedEntityId = entity.entity_id;
+    this.cdr.detectChanges();
+  }
+
+  selectForEdit(entity: any): void {
+    this.audioService.playChirp();
+    this.selectedEntityId = entity.entity_id;
+  }
+
+  removeSelected(): void {
+    if (!this.selectedEntityId) return;
+    this.audioService.playAction();
+    this.pendingItems = this.pendingItems.filter(e => e.entity_id !== this.selectedEntityId);
+    this.selectedEntityId = null;
+  }
+
+  cancelEdits(): void {
+    this.audioService.playChirp();
+    this.isEditMode = false;
+    this.pendingItems = [];
+    this.selectedEntityId = null;
+    this.updatePinnedDisplay(this.haService.entities$.getValue());
+  }
+
+  acceptEdits(): void {
+    const newOrderIds = this.pendingItems.map(e => e.entity_id);
+    this.haService.updatePinnedEntities(newOrderIds);
+    this.isEditMode = false;
+    this.pendingItems = [];
+    this.selectedEntityId = null;
+  }
+
+  // --- UNIFIED POINTERS ---
 
   onContextMenu(event: MouseEvent, entity: any): void {
     event.preventDefault(); 
-    this.openAssignmentModal(entity);
+    if (!this.isEditMode) this.enterEditMode(entity);
   }
 
   onPointerDown(event: PointerEvent, entity: any): void {
-    if (event.button === 2) return; // Ignore right-clicks
-
+    if (event.button === 2) return;
     this.isLongPress = false;
     this.pressTimer = setTimeout(() => {
       this.isLongPress = true;
-      this.openAssignmentModal(entity);
+      if (!this.isEditMode) this.enterEditMode(entity);
     }, 600);
   }
 
@@ -84,46 +159,33 @@ export class CommandViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  // --- NEW: MODAL CONTROLS ---
-
-  openAssignmentModal(entity: any): void {
-    this.audioService.playChirp();
-    this.entityToPin = entity;
-    this.cdr.detectChanges(); // Display the modal
-  }
-
-  closePinModal(): void {
-    this.audioService.playChirp();
-    this.entityToPin = null;
-    this.cdr.detectChanges(); // Hide the modal
-  }
-
-  togglePin(): void {
-    this.audioService.playChirp();
-    // Toggling a pinned entity inherently removes it!
-    this.haService.togglePinEntity(this.entityToPin.entity_id);
-    this.closePinModal();
-  }
-
-  // --- STANDARD TAP ACTION ---
-  
   executeAction(entity: any): void {
-    // Prevent light toggling if we just completed a long-press
     if (this.isLongPress) {
       this.isLongPress = false;
       return; 
     }
 
-    this.audioService.playAction(); // CHANGED FROM playChirp()
+    if (this.isEditMode) {
+      this.selectForEdit(entity);
+      return;
+    }
+
     const domain = entity.entity_id.split('.')[0];
     
-    if (domain === 'camera') return; 
+    // Ignore actionable clicks on sensors
+    if (['camera', 'weather', 'climate'].includes(domain)) return; 
     
+    this.audioService.playAction();
     let service = 'turn_on';
     if (entity.state === 'on') service = 'turn_off';
     if (domain === 'lock') service = entity.state === 'locked' ? 'unlock' : 'lock';
 
     this.haService.executeCommand(domain, service, entity.entity_id);
+  }
+
+  // Tells Angular to seamlessly animate the items swapping places
+  trackByEntityId(index: number, entity: any): string {
+    return entity.entity_id;
   }
 
   ngOnDestroy(): void {
