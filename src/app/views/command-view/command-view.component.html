@@ -1,107 +1,113 @@
 <app-lcars-elbow title="MAIN OPERATIONS">
   <div class="lcars-grid-content content-wrapper">
-    
-    <div class="empty-state" *ngIf="!isEditMode && pinnedItems.length === 0">
-      <h1 class="text-orange lcars-blink">WARNING: CONSOLE UNASSIGNED</h1>
-      <div class="diagnostic-text bg-purple">
-        <p>NO SYSTEMS LINKED TO MAIN OPERATIONS GRID.</p>
-        <p class="text-gold">>> ACCESS [DECK SECTORS] OR [TACTICAL]</p>
-        <p class="text-gold">>> HOLD INITIALIZATION ON ANY SYSTEM TO BIND</p>
+
+    @if (!isEditMode && pinnedItems.length === 0) {
+      <div class="empty-state">
+        <h1 class="text-orange lcars-blink">WARNING: CONSOLE UNASSIGNED</h1>
+        <div class="diagnostic-text bg-purple">
+          <p>NO SYSTEMS LINKED TO MAIN OPERATIONS GRID.</p>
+          <p class="text-gold">>> ACCESS [DECK SECTORS] OR [TACTICAL]</p>
+          <p class="text-gold">>> HOLD INITIALIZATION ON ANY SYSTEM TO BIND</p>
+        </div>
       </div>
-    </div>
+    }
 
-    <div class="panel-section grid-scroll-area" *ngIf="(isEditMode ? pendingItems : pinnedItems).length > 0">
-      <h2 class="section-title">
-        {{ isEditMode ? 'REARRANGE PROTOCOL ACTIVE' : 'ASSIGNED SYSTEMS' }}
-      </h2>
-      
-      <div class="mixed-grid">
-        <ng-container *ngFor="let entity of (isEditMode ? pendingItems : pinnedItems); let i = index; trackBy: trackByEntityId">
-          
-          <div class="grid-item"
-               [class.span-2]="entity.entity_id.startsWith('camera.')"
-               [class.active-move]="isEditMode && selectedEntityId === entity.entity_id"
-               [draggable]="isEditMode"
-               (dragstart)="onDragStart($event, i)"
-               (dragover)="onDragOver($event, i)"
-               (drop)="onDrop($event)"
-               (dragend)="onDrop($event)">
-
-            <div class="video-feed-container bg-tan" 
-                 *ngIf="entity.entity_id.startsWith('camera.')"
-                 (contextmenu)="onContextMenu($event, entity)"
-                 (pointerdown)="onPointerDown($event, entity)"
-                 (pointerup)="onPointerUp()"
-                 (pointerleave)="onPointerUp()"
-                 (pointercancel)="onPointerUp()"
-                 (click)="executeAction(entity)">
-              <span class="feed-label">{{ entity.attributes.friendly_name || entity.entity_id }}</span>
-              <img *ngIf="entity.live_stream_url" [src]="entity.live_stream_url" class="live-feed">
-              <div *ngIf="!entity.live_stream_url" class="static-noise">SIGNAL LOST</div>
+    @if ((isEditMode ? pendingItems : pinnedItems).length > 0) {
+      <div class="panel-section grid-scroll-area">
+        <h2 class="section-title">
+          {{ isEditMode ? 'REARRANGE PROTOCOL ACTIVE' : 'ASSIGNED SYSTEMS' }}
+        </h2>
+        <div class="mixed-grid">
+          @for (entity of (isEditMode ? pendingItems : pinnedItems); track trackByEntityId(i, entity); let i = $index) {
+            <div class="grid-item"
+              [class.span-2]="entity.entity_id.startsWith('camera.')"
+              [class.active-move]="isEditMode && selectedEntityId === entity.entity_id"
+              [draggable]="isEditMode"
+              (dragstart)="onDragStart($event, i)"
+              (dragover)="onDragOver($event, i)"
+              (drop)="onDrop($event)"
+              (dragend)="onDrop($event)">
+              @if (entity.entity_id.startsWith('camera.')) {
+                <div class="video-feed-container bg-tan"
+                  (contextmenu)="onContextMenu($event, entity)"
+                  (pointerdown)="onPointerDown($event, entity)"
+                  (pointerup)="onPointerUp()"
+                  (pointerleave)="onPointerUp()"
+                  (pointercancel)="onPointerUp()"
+                  (click)="executeAction(entity)">
+                  <span class="feed-label">{{ entity.attributes.friendly_name || entity.entity_id }}</span>
+                  @if (entity.live_stream_url) {
+                    <img [src]="entity.live_stream_url" class="live-feed">
+                  }
+                  @if (!entity.live_stream_url) {
+                    <div class="static-noise">SIGNAL LOST</div>
+                  }
+                </div>
+              }
+              @if (entity.entity_id.startsWith('climate.')) {
+                <button class="lcars-btn bg-purple readout-btn"
+                  (contextmenu)="onContextMenu($event, entity)"
+                  (pointerdown)="onPointerDown($event, entity)"
+                  (pointerup)="onPointerUp()"
+                  (pointerleave)="onPointerUp()"
+                  (pointercancel)="onPointerUp()"
+                  (click)="executeAction(entity)">
+                  <span class="top-label">{{ entity.attributes.friendly_name || entity.entity_id }}</span>
+                  <span class="big-data">{{ entity.attributes.current_temperature }}&deg;</span>
+                  <span class="state-indicator">TARGET: {{ entity.attributes.temperature }}&deg; [{{ entity.state }}]</span>
+                </button>
+              }
+              @if (entity.entity_id.startsWith('weather.')) {
+                <button class="lcars-btn bg-purple weather-pill"
+                  (contextmenu)="onContextMenu($event, entity)"
+                  (pointerdown)="onPointerDown($event, entity)"
+                  (pointerup)="onPointerUp()"
+                  (pointerleave)="onPointerUp()"
+                  (pointercancel)="onPointerUp()"
+                  (click)="executeAction(entity)">
+                  <span class="weather-icon-small">{{ getWeatherIcon(entity.state) }}</span>
+                  <div class="weather-data-small">
+                    <span class="temp-text">{{ entity.attributes.temperature }}&deg;</span>
+                    <span class="state-indicator">[{{ entity.state }}]</span>
+                  </div>
+                </button>
+              }
+              @if (!entity.entity_id.startsWith('camera.') && !entity.entity_id.startsWith('climate.') && !entity.entity_id.startsWith('weather.')) {
+                <button
+                  class="lcars-btn"
+                  [ngClass]="['on', 'locked', 'playing', 'home'].includes(entity.state) ? 'bg-gold' : 'bg-purple'"
+                  (contextmenu)="onContextMenu($event, entity)"
+                  (pointerdown)="onPointerDown($event, entity)"
+                  (pointerup)="onPointerUp()"
+                  (pointerleave)="onPointerUp()"
+                  (pointercancel)="onPointerUp()"
+                  (click)="executeAction(entity)">
+                  {{ entity.attributes.friendly_name || entity.entity_id }}
+                  <span class="state-indicator">[{{ entity.state }}]</span>
+                </button>
+              }
             </div>
-
-            <button class="lcars-btn bg-purple readout-btn"
-                    *ngIf="entity.entity_id.startsWith('climate.')"
-                    (contextmenu)="onContextMenu($event, entity)"
-                    (pointerdown)="onPointerDown($event, entity)"
-                    (pointerup)="onPointerUp()"
-                    (pointerleave)="onPointerUp()"
-                    (pointercancel)="onPointerUp()"
-                    (click)="executeAction(entity)">
-              <span class="top-label">{{ entity.attributes.friendly_name || entity.entity_id }}</span>
-              <span class="big-data">{{ entity.attributes.current_temperature }}&deg;</span>
-              <span class="state-indicator">TARGET: {{ entity.attributes.temperature }}&deg; [{{ entity.state }}]</span>
-            </button>
-
-            <button class="lcars-btn bg-purple weather-pill"
-                    *ngIf="entity.entity_id.startsWith('weather.')"
-                    (contextmenu)="onContextMenu($event, entity)"
-                    (pointerdown)="onPointerDown($event, entity)"
-                    (pointerup)="onPointerUp()"
-                    (pointerleave)="onPointerUp()"
-                    (pointercancel)="onPointerUp()"
-                    (click)="executeAction(entity)">
-              <span class="weather-icon-small">{{ getWeatherIcon(entity.state) }}</span>
-              <div class="weather-data-small">
-                 <span class="temp-text">{{ entity.attributes.temperature }}&deg;</span>
-                 <span class="state-indicator">[{{ entity.state }}]</span>
-              </div>
-            </button>
-
-            <button *ngIf="!entity.entity_id.startsWith('camera.') && !entity.entity_id.startsWith('climate.') && !entity.entity_id.startsWith('weather.')"
-                    class="lcars-btn" 
-                    [ngClass]="['on', 'locked', 'playing', 'home'].includes(entity.state) ? 'bg-gold' : 'bg-purple'"
-                    (contextmenu)="onContextMenu($event, entity)"
-                    (pointerdown)="onPointerDown($event, entity)"
-                    (pointerup)="onPointerUp()"
-                    (pointerleave)="onPointerUp()"
-                    (pointercancel)="onPointerUp()"
-                    (click)="executeAction(entity)">
-              {{ entity.attributes.friendly_name || entity.entity_id }}
-              <span class="state-indicator">[{{ entity.state }}]</span>
-            </button>
-
-          </div>
-        </ng-container>
+          }
+        </div>
       </div>
-    </div>
+    }
 
     <div class="edit-action-bar bg-bg" [class.slide-up]="isEditMode">
-       <div class="edit-bar-content">
-         <span class="text-orange edit-title lcars-blink">EDIT MODE ACTIVE</span>
-         
-         <button class="lcars-btn small-btn bg-red" 
-                 (click)="removeSelected()" 
-                 [disabled]="!selectedEntityId"
-                 [style.opacity]="selectedEntityId ? '1' : '0.5'">
-            REMOVE SYSTEM
-         </button>
-         
-         <div class="flex-grow"></div>
-         
-         <button class="lcars-btn small-btn bg-purple" (click)="cancelEdits()">CANCEL</button>
-         <button class="lcars-btn small-btn bg-green text-bg" (click)="acceptEdits()">ACCEPT CHANGES</button>
-       </div>
+      <div class="edit-bar-content">
+        <span class="text-orange edit-title lcars-blink">EDIT MODE ACTIVE</span>
+
+        <button class="lcars-btn small-btn bg-red"
+          (click)="removeSelected()"
+          [disabled]="!selectedEntityId"
+          [style.opacity]="selectedEntityId ? '1' : '0.5'">
+          REMOVE SYSTEM
+        </button>
+
+        <div class="flex-grow"></div>
+
+        <button class="lcars-btn small-btn bg-purple" (click)="cancelEdits()">CANCEL</button>
+        <button class="lcars-btn small-btn bg-green text-bg" (click)="acceptEdits()">ACCEPT CHANGES</button>
+      </div>
     </div>
 
   </div>

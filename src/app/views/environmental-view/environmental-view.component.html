@@ -1,76 +1,76 @@
 <app-lcars-elbow title="ENVIRONMENTAL DATA">
   <div class="lcars-tactical-layout">
-    
+
     <div class="sensor-grid">
-      <div class="control-panel" *ngIf="weather.length > 0">
-        <h2 class="section-title text-tan">EXTERNAL SENSORS</h2>
-        
-        <div style="display:flex; flex-direction: column; gap: 15px;">
-           <div class="weather-panel" *ngFor="let w of weather; trackBy: trackByEntityId"
+      @if (weather.length > 0) {
+        <div class="control-panel">
+          <h2 class="section-title text-tan">EXTERNAL SENSORS</h2>
+          <div style="display:flex; flex-direction: column; gap: 15px;">
+            @for (w of weather; track trackByEntityId($index, w)) {
+              <div class="weather-panel"
                 (contextmenu)="onContextMenu($event, w)"
                 (pointerdown)="onPointerDown($event, w)"
                 (pointerup)="onPointerUp()"
                 (pointerleave)="onPointerUp()"
                 (pointercancel)="onPointerUp()"
                 (dragstart)="$event.preventDefault()">
-             
-             <div class="weather-header bg-tan">
-                <span class="weather-title">{{ w.attributes.friendly_name || w.entity_id }}</span>
-                <div style="flex-grow: 1;"></div>
-                <span class="weather-state">[{{ w.state }}]</span>
-             </div>
-
-             <div class="weather-body bg-purple">
-                <div class="weather-main">
-                   <span class="weather-icon-large">{{ getWeatherIcon(w.state) }}</span>
-                   <span class="weather-temp-large text-tan">{{ w.attributes.temperature }}&deg;</span>
+                <div class="weather-header bg-tan">
+                  <span class="weather-title">{{ w.attributes.friendly_name || w.entity_id }}</span>
+                  <div style="flex-grow: 1;"></div>
+                  <span class="weather-state">[{{ w.state }}]</span>
                 </div>
-
-                <div class="weather-details bg-bg text-tan">
-                   <div class="detail-item">
-                     <span class="detail-label">HUMIDITY</span>
-                     <span class="detail-val">{{ w.attributes.humidity !== undefined ? w.attributes.humidity + '%' : '--' }}</span>
-                   </div>
-                   <div class="detail-item">
-                     <span class="detail-label">WIND</span>
-                     <span class="detail-val">{{ w.attributes.wind_speed !== undefined ? w.attributes.wind_speed : '--' }} <span style="font-size:0.8rem">mph</span></span>
-                   </div>
-                   <div class="detail-item">
-                     <span class="detail-label">PRESSURE</span>
-                     <span class="detail-val">{{ w.attributes.pressure !== undefined ? w.attributes.pressure : '--' }} <span style="font-size:0.8rem">inHg</span></span>
-                   </div>
+                <div class="weather-body bg-purple">
+                  <div class="weather-main">
+                    <span class="weather-icon-large">{{ getWeatherIcon(w.state) }}</span>
+                    <span class="weather-temp-large text-tan">{{ w.attributes.temperature }}&deg;</span>
+                  </div>
+                  <div class="weather-details bg-bg text-tan">
+                    <div class="detail-item">
+                      <span class="detail-label">HUMIDITY</span>
+                      <span class="detail-val">{{ w.attributes.humidity !== undefined ? w.attributes.humidity + '%' : '--' }}</span>
+                    </div>
+                    <div class="detail-item">
+                      <span class="detail-label">WIND</span>
+                      <span class="detail-val">{{ w.attributes.wind_speed !== undefined ? w.attributes.wind_speed : '--' }} <span style="font-size:0.8rem">mph</span></span>
+                    </div>
+                    <div class="detail-item">
+                      <span class="detail-label">PRESSURE</span>
+                      <span class="detail-val">{{ w.attributes.pressure !== undefined ? w.attributes.pressure : '--' }} <span style="font-size:0.8rem">inHg</span></span>
+                    </div>
+                  </div>
                 </div>
-             </div>
-
-           </div>
+              </div>
+            }
+          </div>
         </div>
-      </div>
+      }
     </div>
 
     <div class="tactical-controls">
       <div class="control-panel">
         <h2 class="section-title text-orange">INTERNAL CLIMATE</h2>
-        
-        <div style="display:flex; flex-direction: column; gap: 15px;">
-          <div class="climate-card" *ngFor="let climate of climates; trackBy: trackByEntityId" style="display: flex; gap: 8px;">
-            
-            <button class="lcars-btn bg-purple" style="flex-grow: 1;"
-                    (contextmenu)="onContextMenu($event, climate)"
-                    (pointerdown)="onPointerDown($event, climate)"
-                    (pointerup)="onPointerUp()"
-                    (pointerleave)="onPointerUp()"
-                    (pointercancel)="onPointerUp()"
-                    (dragstart)="$event.preventDefault()">
-              {{ climate.attributes.friendly_name || climate.entity_id }}
-              <span class="text-tan" style="font-size: 2rem;">{{ climate.attributes.current_temperature }}&deg;</span>
-              <span class="state-indicator text-orange">TARGET: {{ climate.attributes.temperature }}&deg;</span>
-            </button>
 
-            <button class="lcars-btn bg-orange" style="border-radius: 50px; width: 60px;" (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, 1)">+</button>
-            <button class="lcars-btn bg-purple" style="border-radius: 50px; width: 60px;" (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, -1)">-</button>
-            
-          </div>
-          <div *ngIf="climates.length === 0" class="text-red">NO CLIMATE SENSORS DETECTED</div>
+        <div style="display:flex; flex-direction: column; gap: 15px;">
+          @for (climate of climates; track trackByEntityId($index, climate)) {
+            <div class="climate-card" style="display: flex; gap: 8px;">
+              <button class="lcars-btn bg-purple" style="flex-grow: 1;"
+                (contextmenu)="onContextMenu($event, climate)"
+                (pointerdown)="onPointerDown($event, climate)"
+                (pointerup)="onPointerUp()"
+                (pointerleave)="onPointerUp()"
+                (pointercancel)="onPointerUp()"
+                (dragstart)="$event.preventDefault()">
+                {{ climate.attributes.friendly_name || climate.entity_id }}
+                <span class="text-tan" style="font-size: 2rem;">{{ climate.attributes.current_temperature }}&deg;</span>
+                <span class="state-indicator text-orange">TARGET: {{ climate.attributes.temperature }}&deg;</span>
+              </button>
+              <button class="lcars-btn bg-orange" style="border-radius: 50px; width: 60px;" (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, 1)">+</button>
+              <button class="lcars-btn bg-purple" style="border-radius: 50px; width: 60px;" (click)="adjustTemp(climate.entity_id, climate.attributes.temperature, -1)">-</button>
+            </div>
+          }
+          @if (climates.length === 0) {
+            <div class="text-red">NO CLIMATE SENSORS DETECTED</div>
+          }
         </div>
       </div>
     </div>
@@ -78,26 +78,24 @@
   </div>
 </app-lcars-elbow>
 
-<div class="lcars-viewer-overlay" *ngIf="entityToPin">
-  <div class="lcars-viewer-frame" style="max-width: 600px;">
-    
-    <div class="viewer-header">
-      <div class="lcars-block bg-purple flex-grow lcars-text-end">SYSTEM ASSIGNMENT</div>
+@if (entityToPin) {
+  <div class="lcars-viewer-overlay">
+    <div class="lcars-viewer-frame" style="max-width: 600px;">
+      <div class="viewer-header">
+        <div class="lcars-block bg-purple flex-grow lcars-text-end">SYSTEM ASSIGNMENT</div>
+      </div>
+      <div class="viewer-feed" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;">
+        <h2 class="text-orange" style="margin-bottom: 20px; font-size: 2rem;">
+          {{ entityToPin.attributes.friendly_name || entityToPin.entity_id }}
+        </h2>
+        <button class="lcars-btn" [ngClass]="entityIsPinned ? 'bg-red' : 'bg-gold'" (click)="togglePin()">
+          {{ entityIsPinned ? 'REMOVE FROM MAIN OPERATIONS' : 'BIND TO MAIN OPERATIONS' }}
+        </button>
+      </div>
+      <div class="viewer-footer">
+        <button class="lcars-btn bg-tan" (click)="closePinModal()">CANCEL INITIALIZATION</button>
+        <div class="lcars-block bg-purple flex-grow"></div>
+      </div>
     </div>
-
-    <div class="viewer-feed" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;">
-       <h2 class="text-orange" style="margin-bottom: 20px; font-size: 2rem;">
-         {{ entityToPin.attributes.friendly_name || entityToPin.entity_id }}
-       </h2>
-       <button class="lcars-btn" [ngClass]="entityIsPinned ? 'bg-red' : 'bg-gold'" (click)="togglePin()">
-         {{ entityIsPinned ? 'REMOVE FROM MAIN OPERATIONS' : 'BIND TO MAIN OPERATIONS' }}
-       </button>
-    </div>
-
-    <div class="viewer-footer">
-      <button class="lcars-btn bg-tan" (click)="closePinModal()">CANCEL INITIALIZATION</button>
-      <div class="lcars-block bg-purple flex-grow"></div>
-    </div>
-
   </div>
-</div>
+}

@@ -1,10 +1,11 @@
 <div class="lcars-block bg-purple lcars-text-end"></div>
 
-<button 
-  *ngFor="let menu of availableMenus" 
-  class="lcars-menu-btn {{ menu.color }}"
-  (click)="navigate(menu.route)">
-  {{ menu.label }}
-</button>
+@for (menu of availableMenus; track menu) {
+  <button
+    class="lcars-menu-btn {{ menu.color }}"
+    (click)="navigate(menu.route)">
+    {{ menu.label }}
+  </button>
+}
 
 <div class="lcars-block bg-purple flex-grow"></div>

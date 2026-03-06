@@ -1,9 +1,9 @@
 <app-lcars-elbow title="SYSTEM AUTHORIZATION">
   <div class="login-layout">
-    
+
     <div class="auth-panel">
       <h2 class="section-title text-orange">CREDENTIAL REQUIRED</h2>
-      
+
       <label class="text-tan">SERVER COORDINATES (URL)</label>
       <div class="input-wrapper">
         <input type="text" class="lcars-input" [value]="haUrl" (input)="updateField('url', $event)" placeholder="http://192.168.x.x:8123">
@@ -19,7 +19,9 @@
       <button class="lcars-btn bg-gold" (click)="connect()">INITIALIZE CONNECTION</button>
     </div>
 
-    <app-virtual-keyboard *ngIf="showKeyboard" (keyPress)="handleVirtualKey($event)"></app-virtual-keyboard>
+    @if (showKeyboard) {
+      <app-virtual-keyboard (keyPress)="handleVirtualKey($event)"></app-virtual-keyboard>
+    }
 
   </div>
 </app-lcars-elbow>
