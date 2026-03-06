@@ -1,5 +1,6 @@
 {
   "name": "smartLCARS",
+  "author": "Rob DuBoff",
   "version": "1.0.0",
   "description": "LCARS Smart Home Dashboard",
   "main": "main.js",
@@ -16,7 +17,7 @@
       "output": "release"
     },
     "files": [
-      "dist/temp-angular-app/**/*",
+      "dist/smartLCARS/**/*",
       "main.js",
       "preload.js",
       ".env"
