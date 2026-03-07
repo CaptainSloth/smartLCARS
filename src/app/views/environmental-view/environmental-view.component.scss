@@ -1,4 +1,4 @@
-@import '../../../styles.scss';
+@use '../../../styles.scss' as *;
 
 // We need a specific blue for cooling elements in the DS9 palette
 .bg-blue { background-color: #6b8e9b; color: #000; }

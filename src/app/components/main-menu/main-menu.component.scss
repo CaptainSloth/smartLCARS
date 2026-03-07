@@ -1,4 +1,4 @@
-@import '../../../styles.scss';
+@use '../../../styles.scss' as *;
 
 .bg-purple { background-color: $lcars-purple; color: $lcars-bg; }
 .bg-orange { background-color: $lcars-orange; color: $lcars-bg; }
