@@ -3,16 +3,18 @@
     <span class="lcars-title">{{ title }}</span>
   </div>
   <div class="lcars-block bg-tan"></div>
-  
+
   <div class="lcars-block bg-orange close-btn-container" (click)="closeApp()">
-    <div class="close-btn" *ngIf="isDesktop">
-      <div class="close-icon">&#10006;</div>
-    </div>
+    @if (isDesktop) {
+      <div class="close-btn">
+        <div class="close-icon">&#10006;</div>
+      </div>
+    }
   </div>
 </div>
 
 <div class="lcars-grid-container">
-  
+
   <div class="lcars-pillar">
     <app-main-menu style="display: contents;"></app-main-menu>
   </div>
@@ -30,17 +32,17 @@
 
 <div class="lcars-bottom-bar">
   <div class="lcars-elbow-curve-bottom bg-purple"></div>
-  
+
   <div class="lcars-block bg-tan" style="width: 150px;"></div>
 
   <div class="lcars-block clock-block bg-orange flex-grow">
-     <span>{{ currentDate }} // {{ currentTime }}</span>
+    <span>{{ currentDate }} // {{ currentTime }}</span>
   </div>
 
-  <div class="lcars-block bg-tan endcap-block" 
-       (click)="retryConnection()"
-       [style.cursor]="connectionStatus === 'connected' ? 'default' : 'pointer'"
-       [title]="connectionStatus === 'connected' ? 'Datalink Secure' : 'Severed - Click to Retry'">
-     <div class="status-dot" [ngClass]="connectionStatus === 'connected' ? 'bg-green' : 'bg-red'"></div>
+  <div class="lcars-block bg-tan endcap-block"
+    (click)="retryConnection()"
+    [style.cursor]="connectionStatus === 'connected' ? 'default' : 'pointer'"
+    [title]="connectionStatus === 'connected' ? 'Datalink Secure' : 'Severed - Click to Retry'">
+    <div class="status-dot" [ngClass]="connectionStatus === 'connected' ? 'bg-green' : 'bg-red'"></div>
   </div>
 </div>

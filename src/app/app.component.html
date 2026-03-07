@@ -1,6 +1,12 @@
-<router-outlet *ngIf="connectionStatus === 'connected'"></router-outlet>
-<app-login-view *ngIf="connectionStatus === 'disconnected'"></app-login-view>
+@if (connectionStatus === 'connected') {
+  <router-outlet></router-outlet>
+}
+@if (connectionStatus === 'disconnected') {
+  <app-login-view></app-login-view>
+}
 
-<div class="lcars-connecting-screen" *ngIf="connectionStatus === 'connecting'">
-   <h1 class="text-orange lcars-blink">ESTABLISHING SECURE DATALINK...</h1>
-</div>
+@if (connectionStatus === 'connecting') {
+  <div class="lcars-connecting-screen">
+    <h1 class="text-orange lcars-blink">ESTABLISHING SECURE DATALINK...</h1>
+  </div>
+}

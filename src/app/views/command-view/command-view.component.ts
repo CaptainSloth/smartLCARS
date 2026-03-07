@@ -4,9 +4,10 @@ import { AudioService } from '../../services/audio.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-command-view',
-  templateUrl: './command-view.component.html',
-  styleUrls: ['./command-view.component.scss']
+    selector: 'app-command-view',
+    templateUrl: './command-view.component.html',
+    styleUrls: ['./command-view.component.scss'],
+    standalone: false
 })
 export class CommandViewComponent implements OnInit, OnDestroy {
   private subs: Subscription = new Subscription();

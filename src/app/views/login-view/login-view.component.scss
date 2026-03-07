@@ -1,4 +1,4 @@
-@import '../../../styles.scss';
+@use '../../../styles.scss' as *;
 
 .login-layout {
   display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; padding-top: 40px;

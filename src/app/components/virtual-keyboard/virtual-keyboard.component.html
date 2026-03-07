@@ -1,10 +1,14 @@
 <div class="keyboard-container bg-bg border-purple">
-  <div class="key-row" *ngFor="let row of rows">
-    <button class="lcars-key bg-purple" *ngFor="let key of row" (click)="onKey(key)">{{ key }}</button>
-  </div>
+  @for (row of rows; track row) {
+    <div class="key-row">
+      @for (key of row; track key) {
+        <button class="lcars-key bg-purple" (click)="onKey(key)">{{ key }}</button>
+      }
+    </div>
+  }
   <div class="key-row">
-     <button class="lcars-key bg-red" (click)="onKey('BACKSPACE')">BACK</button>
-     <button class="lcars-key bg-tan space-key" (click)="onKey(' ')">SPACE</button>
-     <button class="lcars-key bg-orange" (click)="onKey('CLEAR')">CLR</button>
+    <button class="lcars-key bg-red" (click)="onKey('BACKSPACE')">BACK</button>
+    <button class="lcars-key bg-tan space-key" (click)="onKey(' ')">SPACE</button>
+    <button class="lcars-key bg-orange" (click)="onKey('CLEAR')">CLR</button>
   </div>
 </div>

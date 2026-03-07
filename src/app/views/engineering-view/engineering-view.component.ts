@@ -1,9 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 
 @Component({
-  selector: 'app-engineering-view',
-  templateUrl: './engineering-view.component.html',
-  styleUrls: ['./engineering-view.component.scss']
+    selector: 'app-engineering-view',
+    templateUrl: './engineering-view.component.html',
+    styleUrls: ['./engineering-view.component.scss'],
+    standalone: false
 })
 export class EngineeringViewComponent implements OnInit, OnDestroy {
   public memUsage: string = '0.0';

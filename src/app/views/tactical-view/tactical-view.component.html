@@ -1,47 +1,59 @@
 <app-lcars-elbow title="TACTICAL & SECURITY">
   <div class="lcars-tactical-layout">
-    
+
     <div class="sensor-grid">
-      <div *ngFor="let cam of cameras; trackBy: trackByEntityId" 
-           class="video-feed-container bg-tan clickable-feed"
-           (contextmenu)="onContextMenu($event, cam)"
-           (pointerdown)="onPointerDown($event, cam)"
-           (pointerup)="onPointerUp()"
-           (pointerleave)="onPointerUp()"
-           (pointercancel)="onPointerUp()"
-           (dragstart)="$event.preventDefault()"
-           (click)="openViewer(cam)">
-        <span class="feed-label">CAM // {{ cam.attributes.friendly_name || cam.entity_id }}</span>
-        <img *ngIf="cam.custom_picture_url" 
-             [src]="cam.custom_picture_url" 
-             alt="Live Feed" class="live-feed">
-        <div *ngIf="!cam.custom_picture_url" class="static-noise">SIGNAL LOST</div>
-      </div>
-      <div *ngIf="cameras.length === 0" class="video-feed-container bg-purple">
-         <div class="static-noise">NO CAMERAS DETECTED</div>
-      </div>
+      @for (cam of cameras; track trackByEntityId($index, cam)) {
+        <div
+          class="video-feed-container bg-tan clickable-feed"
+          (contextmenu)="onContextMenu($event, cam)"
+          (pointerdown)="onPointerDown($event, cam)"
+          (pointerup)="onPointerUp()"
+          (pointerleave)="onPointerUp()"
+          (pointercancel)="onPointerUp()"
+          (dragstart)="$event.preventDefault()"
+          (click)="openViewer(cam)">
+          <span class="feed-label">CAM // {{ cam.attributes.friendly_name || cam.entity_id }}</span>
+          @if (cam.custom_picture_url) {
+            <img
+              [src]="cam.custom_picture_url"
+              alt="Live Feed" class="live-feed">
+          }
+          @if (!cam.custom_picture_url) {
+            <div class="static-noise">SIGNAL LOST</div>
+          }
+        </div>
+      }
+      @if (cameras.length === 0) {
+        <div class="video-feed-container bg-purple">
+          <div class="static-noise">NO CAMERAS DETECTED</div>
+        </div>
+      }
     </div>
 
     <div class="tactical-controls">
       <div class="control-panel">
         <h2 class="section-title text-orange">INTERNAL BULKHEADS</h2>
-        
+
         <div class="lock-grid">
-          <div class="lock-card" *ngFor="let lock of locks; trackBy: trackByEntityId">
-            <span class="lock-name text-tan">{{ lock.attributes.friendly_name || lock.entity_id }}</span>
-            <button class="lcars-btn"
-                    [ngClass]="lock.state === 'locked' ? 'bg-gold' : 'bg-red'"
-                    (contextmenu)="onContextMenu($event, lock)"
-                    (pointerdown)="onPointerDown($event, lock)"
-                    (pointerup)="onPointerUp()"
-                    (pointerleave)="onPointerUp()"
-                    (pointercancel)="onPointerUp()"
-                    (dragstart)="$event.preventDefault()"
-                    (click)="toggleLock(lock.entity_id, lock.state)">
-              {{ lock.state === 'locked' ? 'SECURED' : 'UNSECURED' }}
-            </button>
-          </div>
-          <div *ngIf="locks.length === 0" class="text-red">NO LOCKS DETECTED</div>
+          @for (lock of locks; track trackByEntityId($index, lock)) {
+            <div class="lock-card">
+              <span class="lock-name text-tan">{{ lock.attributes.friendly_name || lock.entity_id }}</span>
+              <button class="lcars-btn"
+                [ngClass]="lock.state === 'locked' ? 'bg-gold' : 'bg-red'"
+                (contextmenu)="onContextMenu($event, lock)"
+                (pointerdown)="onPointerDown($event, lock)"
+                (pointerup)="onPointerUp()"
+                (pointerleave)="onPointerUp()"
+                (pointercancel)="onPointerUp()"
+                (dragstart)="$event.preventDefault()"
+                (click)="toggleLock(lock.entity_id, lock.state)">
+                {{ lock.state === 'locked' ? 'SECURED' : 'UNSECURED' }}
+              </button>
+            </div>
+          }
+          @if (locks.length === 0) {
+            <div class="text-red">NO LOCKS DETECTED</div>
+          }
         </div>
       </div>
     </div>
@@ -49,41 +61,41 @@
   </div>
 </app-lcars-elbow>
 
-<div class="lcars-viewer-overlay" *ngIf="activeViewerCam">
-  <div class="lcars-viewer-frame">
-    <div class="viewer-header">
-      <div class="lcars-block bg-purple flex-grow lcars-text-end">
-        MAIN VIEWER // {{ activeViewerCam.attributes.friendly_name || activeViewerCam.entity_id }}
+@if (activeViewerCam) {
+  <div class="lcars-viewer-overlay">
+    <div class="lcars-viewer-frame">
+      <div class="viewer-header">
+        <div class="lcars-block bg-purple flex-grow lcars-text-end">
+          MAIN VIEWER // {{ activeViewerCam.attributes.friendly_name || activeViewerCam.entity_id }}
+        </div>
+      </div>
+      <img [src]="activeViewerCam.live_stream_url" class="viewer-feed">
+      <div class="viewer-footer">
+        <button class="lcars-btn bg-red" (click)="closeViewer()">CLOSE LINK</button>
+        <div class="lcars-block bg-tan flex-grow"></div>
       </div>
     </div>
-    <img [src]="activeViewerCam.live_stream_url" class="viewer-feed">
-    <div class="viewer-footer">
-      <button class="lcars-btn bg-red" (click)="closeViewer()">CLOSE LINK</button>
-      <div class="lcars-block bg-tan flex-grow"></div>
+  </div>
+}
+
+@if (entityToPin) {
+  <div class="lcars-viewer-overlay">
+    <div class="lcars-viewer-frame" style="max-width: 600px;">
+      <div class="viewer-header">
+        <div class="lcars-block bg-purple flex-grow lcars-text-end">SYSTEM ASSIGNMENT</div>
+      </div>
+      <div class="viewer-feed" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;">
+        <h2 class="text-orange" style="margin-bottom: 20px; font-size: 2rem;">
+          {{ entityToPin.attributes.friendly_name || entityToPin.entity_id }}
+        </h2>
+        <button class="lcars-btn" [ngClass]="entityIsPinned ? 'bg-red' : 'bg-gold'" (click)="togglePin()">
+          {{ entityIsPinned ? 'REMOVE FROM MAIN OPERATIONS' : 'BIND TO MAIN OPERATIONS' }}
+        </button>
+      </div>
+      <div class="viewer-footer">
+        <button class="lcars-btn bg-tan" (click)="closePinModal()">CANCEL INITIALIZATION</button>
+        <div class="lcars-block bg-purple flex-grow"></div>
+      </div>
     </div>
   </div>
-</div>
-
-<div class="lcars-viewer-overlay" *ngIf="entityToPin">
-  <div class="lcars-viewer-frame" style="max-width: 600px;">
-    
-    <div class="viewer-header">
-      <div class="lcars-block bg-purple flex-grow lcars-text-end">SYSTEM ASSIGNMENT</div>
-    </div>
-
-    <div class="viewer-feed" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;">
-       <h2 class="text-orange" style="margin-bottom: 20px; font-size: 2rem;">
-         {{ entityToPin.attributes.friendly_name || entityToPin.entity_id }}
-       </h2>
-       <button class="lcars-btn" [ngClass]="entityIsPinned ? 'bg-red' : 'bg-gold'" (click)="togglePin()">
-         {{ entityIsPinned ? 'REMOVE FROM MAIN OPERATIONS' : 'BIND TO MAIN OPERATIONS' }}
-       </button>
-    </div>
-
-    <div class="viewer-footer">
-      <button class="lcars-btn bg-tan" (click)="closePinModal()">CANCEL INITIALIZATION</button>
-      <div class="lcars-block bg-purple flex-grow"></div>
-    </div>
-
-  </div>
-</div>
+}
