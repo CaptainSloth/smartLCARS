@@ -61,7 +61,7 @@ Following the strict guidelines of the 24th-century aesthetic:
 3.  **Configure Environment:**
     Create a `.env` file in the root directory for Desktop Mode:
     ```env
-    HA_URL=ws://YOUR_HA_IP:8123/api/websocket
+    HA_URL=http://HAIPADDRESS:8123 
     HA_TOKEN=YOUR_LONG_LIVED_ACCESS_TOKEN
     ```
 
