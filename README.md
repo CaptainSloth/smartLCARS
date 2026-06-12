@@ -107,4 +107,4 @@ npm run build:web
 
 -   **Author:** Rob DuBoff
 -   **Inspiration:** The iconic LCARS interface created by Michael Okuda for *Star Trek*.
--   **License:** Intended for personal smart home use and community enthusiasts.
+-   **License:** This project is licensed under the PolyForm Noncommercial License 1.0.0. See the LICENSE file for details. This means you are free to use, modify, and share this code for personal or academic purposes, but commercial use is strictly prohibited.
